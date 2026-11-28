@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="53f011f3-1339-4b37-aaa0-235677ff3a17" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/model/AtributosBatalha.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/model/Gladiador.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/model/Usuario.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/navigation/AppNavigation.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/AppNavigation.js" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <favorite-branches>
+      <branch-storage>
+        <map>
+          <entry type="REMOTE">
+            <value>
+              <list>
+                <branch-info repo="$PROJECT_DIR$" source="origin/dev" />
+              </list>
+            </value>
+          </entry>
+        </map>
+      </branch-storage>
+    </favorite-branches>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Joao-Betoni&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/IG0R31/Batalha_Gladiador_Mobile.git&quot;,
+    &quot;accountId&quot;: &quot;f61f4e61-e7b1-43ad-be9f-8028520f56ea&quot;
+  }
+}</component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0000000038834875" />
+      <entry key="MS500" value="1.0207896430175274" />
+      <entry key="S2" value="1.4133823327735175" />
+      <entry key="S5" value="2.2481894639648115" />
+      <entry key="S10" value="3.464016767377126" />
+      <entry key="S30" value="5.856328320577148" />
+      <entry key="S60" value="7.329231271206118" />
+      <entry key="M2" value="8.479299856245635" />
+      <entry key="M5" value="9.920739048118367" />
+      <entry key="M10" value="12.206022455311853" />
+      <entry key="M15" value="14.954403293061425" />
+      <entry key="M30" value="22.027249663574448" />
+      <entry key="H1" value="29.40818677067627" />
+      <entry key="H2" value="34.85820825667673" />
+      <entry key="H4" value="38.186772374417515" />
+      <entry key="D1" value="41.32780695920835" />
+      <entry key="W1" value="41.903032802512925" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="2.5491481077546474E-118" />
+      <entry key="S5" value="9.17683259687542E-48" />
+      <entry key="S10" value="3.1147551948485512E-24" />
+      <entry key="S30" value="2.656504184361335E-8" />
+      <entry key="S60" value="3.8224391936134155E-4" />
+      <entry key="M2" value="0.050336898245917375" />
+      <entry key="M5" value="0.9745563583454724" />
+      <entry key="M10" value="2.75121958681253" />
+      <entry key="M15" value="4.025347617485814" />
+      <entry key="M30" value="6.137505381348343" />
+      <entry key="H1" value="7.755681906274358" />
+      <entry key="H2" value="8.782496881351248" />
+      <entry key="H4" value="9.364813351046017" />
+      <entry key="D1" value="9.890217410101554" />
+      <entry key="W1" value="9.9842174099018" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.006754197119592845" />
+      <entry key="MS500" value="0.36873969512446847" />
+      <entry key="S2" value="0.9696852363910724" />
+      <entry key="S5" value="1.9250877523479812" />
+      <entry key="S10" value="3.235895455030698" />
+      <entry key="S30" value="5.739104185164608" />
+      <entry key="S60" value="7.257106761527322" />
+      <entry key="M2" value="8.487301281898786" />
+      <entry key="M5" value="10.87245713917213" />
+      <entry key="M10" value="14.94021731516246" />
+      <entry key="M15" value="18.96464033191154" />
+      <entry key="M30" value="28.152986652375418" />
+      <entry key="H1" value="37.15597435206987" />
+      <entry key="H2" value="43.63604737114708" />
+      <entry key="H4" value="47.549044440086696" />
+      <entry key="D1" value="51.217567850052845" />
+      <entry key="W1" value="51.887184138647456" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3Mi42KbHbFQSkXhf3EIf3FKdut7" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Maven.Batalha_Gladiador [compile].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "dev",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "MavenSettings"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\Toni\IdeaProjects\Batalha_Gladiador_Mobile\src\main\java" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.353" />
+        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-IU-263.7307.353" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="53f011f3-1339-4b37-aaa0-235677ff3a17" name="Changes" comment="" />
+      <created>1795819845513</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1795819845513</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
