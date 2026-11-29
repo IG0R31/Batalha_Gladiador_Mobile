@@ -1,9 +1,19 @@
 //Tela de Loggin do applicativo.
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+const [email, setEmail] = useState("");
+const [erro, setErro] = useState(null);
+
 //Placeholder Navegável preenchido com o controlador de Login
 export default function TelaLogin({ navigation }) {
-  return (
+    function entrar(){
+        apiPost("/api/usuarios/login", {email, senha}).then(
+            (usuario.id) => {
+                navigation.replace("Principal");
+            })
+        .catch((e) => setErro(e.message));
+    }
+      return (
     <View style={styles.container}>
       <Text style={styles.titulo}>BATALHA DE GLADIADORES</Text>
       <Text style={styles.subtitulo}>Acesse a Arena</Text>

@@ -1,9 +1,33 @@
 //Tela principal da Arena/Mestre
 
-import { Pressable, Text, View } from "react-native";
+import {ActivityIndicator, ActivityIndicatorBase, FlatList, Pressable, Text, View} from "react-native";
+import { useEffect, useState } from "react";
+import {apiGet} from "../service/api";
 
+/// APLICAÇÃO BACK-END
+//import de gladiadores e telas de carregamento
 
 export default function TelaPrincipal({ navigation }) {
+    const[gladiadores, setGladiadores] = useState([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro ] = useState(null);
+
+    //tela de carregamento
+    async function carregar(){
+        try{
+            const id = 1;
+            setGladiadores(await apiGet(`/api/usuarios/${id}/gladiadores`));
+        } catch(e) {
+            setErro(e.message); //caso o registro não seja encontrado
+        } finally {
+            setCarregando(false);
+        }
+    }
+    useEffect(() => {carregar();}, []);
+
+    if (carregando) return <ActivityIndicator style={styles.container}/>;
+    if (erro) return <Text style={styles.erro}>{erro}</Text>
+
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>ARENA</Text>

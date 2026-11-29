@@ -1,7 +1,9 @@
 //Tela de Ranking dos players e Usuário: pódio + FlatList com ordenação.
 import { StyleSheet, Text, View } from "react-native";
 
+const [crescente, setCrescente] = useState(true);
 
+apiGet(`/api/gladiadores/ranking?atributo=batalhasVencidas&ordem=${crescente ? "asc" : "desc"}`).then(setGladiadores);
 export default function TelaRanking({ navigation }) {
   return (
     <View style={styles.container}>
