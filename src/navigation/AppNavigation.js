@@ -21,7 +21,7 @@ export function AppNavigation() {
       <Stack.Screen name="Login" component={TelaLogin} />
       <Stack.Screen name="Cadastro" component={TelaCadastro} />
       <Stack.Screen name="Principal" component={TelaPrincipal} />
-      <Stack.Screen name="Usuario" component={TelaUsuario} />
+      <Stack.Screen name="model.Usuario" component={TelaUsuario} />
       <Stack.Screen name="GladiadorNovo" component={TelaGladiadorNovo} />
       <Stack.Screen name="GladiadorDetalhe" component={TelaGladiadorDetalhe} />
       <Stack.Screen name="GladiadorOutros" component={TelaGladiadorOutros} />
