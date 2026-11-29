@@ -57,11 +57,11 @@ export async function apiDelete(rota){
 ///-----SESSÃO DA API-----
 
 //Lê a sessão do mestre que foi logado
-export async function salvaSessao(usuarioId){
+export async function salvarSessao(usuarioId){
     await AsyncStorage.setItem("usuarioId", String(usuarioId));
 }
 
-export async function getSessao(){
+export async function pegarSessao(){
     const id = await AsyncStorage.getItem("usuarioId");
     return id ? Number(id): null;
 }

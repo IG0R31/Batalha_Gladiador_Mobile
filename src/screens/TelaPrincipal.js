@@ -2,7 +2,7 @@
 
 import {ActivityIndicator, FlatList, Pressable, Text, View} from "react-native";
 import { useEffect, useState } from "react";
-import {apiGet, getSessao} from "../service/api";
+import {apiGet, pegarSessao} from "../service/api";
 
 /// APLICAÇÃO BACK-END
 //import de gladiadores e telas de carregamento
@@ -15,7 +15,7 @@ export default function TelaPrincipal({ navigation }) {
     //tela de carregamento
     async function carregar(){
         try{
-            const id = await getSessao();
+            const id = await pegarSessao();
             setGladiadores(await apiGet(`/api/usuarios/${id}/gladiadores`));
         } catch(e) {
             setErro(e.message); //caso o registro não seja encontrado
@@ -31,6 +31,24 @@ export default function TelaPrincipal({ navigation }) {
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>ARENA</Text>
+
+      {/* Lista dos gladiadores vindos da API */}
+      <FlatList
+        style={{width: "90%", marginVertical: 8}}
+        data={gladiadores}
+        keyExtractor={(g) => String(g.id)}
+        renderItem={({ item }) => (
+          <Pressable
+            style={styles.itemList}
+            onPress={() => navigation.navigate("GladiadorDetalhe", { gladiadorId: item.id })}
+          >
+            <Text style={styles.itemTexto}>
+              {item.nome} — Tier {item.tier} ({item.batalhasVencidas} vitórias)
+            </Text>
+          </Pressable>
+        )}
+      />
+
       <Pressable
         style={styles.btn}
         onPress={() => navigation.navigate("Usuario")}
@@ -78,5 +96,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 36,
     borderRadius: 12,
   },
+  itemList: {
+    backgroundColor: "#ffffffff",
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  itemTexto: { color: "#134e4a", fontWeight: "600" },
+  erro: { color: "#b91c1c", marginVertical: 8, textAlign: "center" },
   btnTexto: { color: "#FFFFFF", fontWeight: "700" },
 });
