@@ -16,6 +16,12 @@ public class UsuarioService {
     }
 
     public Usuario criarUsuario(Usuario usuario){
+
+        if(repository.existsByEmail(usuario.getEmail())){
+            throw new IllegalArgumentException(
+                    "Este e-mail já está cadastrado."
+            );
+        }
         Usuario novoUsuario = new Usuario(
                 usuario.getNome(),
                 usuario.getEmail(),

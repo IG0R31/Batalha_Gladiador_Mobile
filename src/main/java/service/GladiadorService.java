@@ -75,14 +75,29 @@ public class GladiadorService {
         return gladiador.get();
     }
 
-    public void atualizarDescricao(Long id, String descricao){
+//Método utiliza Usuario ID para verificar o owner do gladiador, usar o USERID logado na session
+    public void atualizarDescricao(Long usuarioId, Long id, String descricao){
         Gladiador gladiador = pesquisarGladiador(id);
+
+        if(!gladiador.getUsuario().getId().equals(usuarioId)){
+            throw new IllegalArgumentException(
+                    "Você só pode editar seus próprios gladiadores."
+            );
+        }
+
         gladiador.setDescricao(descricao);
         gladiadorRepository.save(gladiador);
     }
 
-    public void deletarGladiador(Long id){
+    public void deletarGladiador(Long usuarioId,Long id){
         Gladiador gladiador = pesquisarGladiador(id);
+
+        if(!gladiador.getUsuario().getId().equals(usuarioId)){
+            throw new IllegalArgumentException(
+                    "Você só pode excluir seus próprios gladiadores."
+            );
+        }
+
         gladiadorRepository.deleteById(id);
     }
 
@@ -94,6 +109,10 @@ public class GladiadorService {
         //"Seu Gladiador" deve ser seu; o adversário, de outro usuário
         if (!Glad1.getUsuario().getId().equals(usuarioId)) throw new IllegalArgumentException("VOCE SO PODE LUTAR COM UM GLADIADOR SEU");
         if (Glad2.getUsuario().getId().equals(usuarioId)) throw new IllegalArgumentException("O ADVERSARIO DEVE SER DE OUTRO USUARIO");
+        if (!"VIVO".equals(Glad1.getStatus()) || !"VIVO".equals(Glad2.getStatus())){
+            throw new IllegalArgumentException("AMBOS OS GLADIADORES DEVEM ESTAR VIVOS");
+        }
+
         double glad1Range = (random.nextDouble(Glad1.getAtributos().getStatSum()))*(1+Glad1.getTierFactor());
         double glad2Range = (random.nextDouble(Glad2.getAtributos().getStatSum()))*(1+Glad2.getTierFactor());
 
@@ -121,12 +140,65 @@ public class GladiadorService {
         return gladiadorRepository.findByOrderByBatalhasVencidasDesc();
     }
 
+    public List<Gladiador> ranking(String atributo, String ordem){
+
+        if(atributo == null || atributo.isBlank()){
+            throw new IllegalArgumentException("ATRIBUTO INVALIDO");
+        }
+
+        if(!"asc".equalsIgnoreCase(ordem) && !"desc".equalsIgnoreCase(ordem)){
+            throw new IllegalArgumentException("ORDEM INVALIDA");
+        }
+
+        boolean crescente = "asc".equalsIgnoreCase(ordem);
+
+        switch(atributo){
+            case "vitorias" -> {
+                if(crescente){
+                    return gladiadorRepository.findByOrderByBatalhasVencidasAsc();
+                }
+                return gladiadorRepository.findByOrderByBatalhasVencidasDesc();
+            }
+
+            case "forca" -> {
+                if(crescente){
+                    return gladiadorRepository.findByOrderByAtributosForcaAsc();
+                }
+                return gladiadorRepository.findByOrderByAtributosForcaDesc();
+            }
+
+            case "agilidade" -> {
+                if(crescente){
+                    return gladiadorRepository.findByOrderByAtributosAgilidadeAsc();
+                }
+                return gladiadorRepository.findByOrderByAtributosAgilidadeDesc();
+            }
+
+            case "stamina" -> {
+                if(crescente){
+                    return gladiadorRepository.findByOrderByAtributosStaminaAsc();
+                }
+                return gladiadorRepository.findByOrderByAtributosStaminaDesc();
+            }
+
+            default -> throw new IllegalArgumentException("ATRIBUTO INVALIDO");
+        }
+    }
+
     //Busca gladiadores por parte do nome (global, todos os usuários)
     public List<Gladiador> pesquisarPorNome(String nome){
         if (nome == null || nome.isBlank()){
             throw new IllegalArgumentException("Digite um nome para pesquisar.");
         }
         return gladiadorRepository.findByNomeContainingIgnoreCase(nome.trim());
+    }
+
+    //Busca gladiadores por nome entre os gladiadores do próprio usuário
+    public List<Gladiador> pesquisarPorNome(Long usuarioId, String nome){
+        if (nome == null || nome.isBlank()){
+            throw new IllegalArgumentException("Digite um nome para pesquisar.");
+        }
+        return gladiadorRepository.findByUsuarioIdAndNomeContainingIgnoreCase(usuarioId, nome.trim());
     }
 
     public Map<Gladiador.Tier, Integer> valoresPorTier(){
