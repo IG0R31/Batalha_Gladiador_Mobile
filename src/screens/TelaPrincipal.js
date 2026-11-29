@@ -31,6 +31,26 @@ export default function TelaPrincipal({ navigation }) {
   );
 }
 
-const styles = SylesSheet.create({
-  //CRIAR DEPOIS O STYLE DA PÁGINA
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    backgroundColor: "#cdbde3",
+  },
+  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 16 },
+  btn: {
+    backgroundColor: "#0D9488",
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+    borderRadius: 12,
+  },
+  btnAcao: {
+    backgroundColor: "#16A34A",
+    paddingVertical: 14,
+    paddingHorizontal: 36,
+    borderRadius: 12,
+  },
+  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
 });

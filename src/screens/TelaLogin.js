@@ -32,8 +32,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#cdedb3",
   },
   titulo: { fontSize: 26, fontWeight: "700" },
-  subtitulo: { fontSize: 14, color: "#4b5563", marginBotton: 24 },
-  btn: { backgroundColor: "#0D9488", paddingVertical: 12, opad },
+  subtitulo: { fontSize: 14, color: "#4b5563", marginBottom: 24 },
+  btn: {
+    backgroundColor: "#0D9488",
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    borderRadius: 12,
+  },
   btnTexto: { color: "#fff", fontWeight: "700" },
   link: { marginTop: 16 },
 });

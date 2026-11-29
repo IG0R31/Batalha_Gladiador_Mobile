@@ -21,5 +21,14 @@ export default function TelaGladiadorDetalhe({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  //Adicionar CSS depois.
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    backgroundColor: "#cdedb3",
+  },
+  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
+  aviso: { color: "#6B7280", marginBottom: 16, textAlign: "center" },
+  link: { marginTop: 12 },
 });

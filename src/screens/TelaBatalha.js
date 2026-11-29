@@ -21,6 +21,21 @@ export default function TelaBatalha({ navigation }) {
   );
 }
 
-const styles = StylesSheet.create({
-  //Adicionar o CSS depois.
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    backgroundColor: "#cdedb3",
+  },
+  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
+  aviso: { color: "#6B7280", marginBottom: 16, textAlign: "center" },
+  btnAcao: {
+    backgroundColor: "#0D9488",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
 });

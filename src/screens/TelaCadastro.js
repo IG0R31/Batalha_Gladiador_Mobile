@@ -25,6 +25,21 @@ export default function TelaCadastro({ navigation }) {
   );
 }
 
-const style = StyleSheet.create({
-  //Adicionar CSS depois
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#cdedb3",
+  },
+  titulo: { fontSize: 24, fontWeight: "700", marginBottom: 8 },
+  aviso: { color: "#6B7280", marginBottom: 24 },
+  btn: {
+    backgroundColor: "#0D9488",
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    borderRadius: 12,
+  },
+  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
+  link: { marginTop: 16 },
 });
