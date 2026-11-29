@@ -2,18 +2,21 @@ package controller;
 
 import model.Gladiador;
 import model.Usuario;
-import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import service.UsuarioService;
 import service.GladiadorService;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
+import java.util.Map;
 
 import jakarta.servlet.http.HttpSession;
 
 
 
-@Controller
+@RestController
+@RequestMapping("/api/usuarios")
 public class batalha_gladiadorController {
 
     private static final String AVATAR_USUARIO = Gladiador.PASTA_IMAGENS + Gladiador.IMAGENS[3];
@@ -46,41 +49,68 @@ public class batalha_gladiadorController {
     }
 
     @PostMapping("/login")
-    public String entrar(@RequestParam String email, @RequestParam String senha, HttpSession session, Model model){
+    public ResponseEntity<?> entrar(@RequestBody Map<String, String> dados, HttpSession session){
+
+        String email = dados.get("email");
+        String senha = dados.get("senha");
+
+        if(email == null || email.isBlank() || senha == null || senha.isBlank()){
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", "E-mail e senha são obrigatórios.")
+            );
+        }
+
         try {
             Usuario usuario = usuarioservice.autenticar(email, senha);
             session.setAttribute("usuarioId", usuario.getId());
-            return "redirect:/principal";
+
+            return ResponseEntity.ok(Map.of(
+                    "mensagem", "Login realizado com sucesso.",
+                    "id", usuario.getId(),
+                    "nome", usuario.getNome(),
+                    "email", usuario.getEmail(),
+                    "creditos", usuario.getCreditos()
+            ));
+
         } catch (IllegalArgumentException e) {
-            model.addAttribute("erro", e.getMessage());
-            return "log_in";
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "E-mail ou senha inválidos.")
+            );
         }
     }
 
-    @GetMapping("/cadastro")
-    public String cadastro(Model model){
-        model.addAttribute("usuario", new Usuario());
-        return "sign_in";
-    }
-
     @PostMapping("/cadastro")
-    public String salvarUsuario(@ModelAttribute Usuario usuario, HttpSession session, Model model){
+    public ResponseEntity<?> salvarUsuario(
+            @Valid @RequestBody Usuario usuario,
+            HttpSession session){
+
         try {
             Usuario salvo = usuarioservice.criarUsuario(usuario);
             session.setAttribute("usuarioId", salvo.getId());
-            return "redirect:/principal";
+
+            return ResponseEntity.status(201).body(Map.of(
+                    "mensagem", "Usuário cadastrado com sucesso.",
+                    "id", salvo.getId(),
+                    "nome", salvo.getNome(),
+                    "email", salvo.getEmail(),
+                    "creditos", salvo.getCreditos()
+            ));
+
         } catch (IllegalArgumentException e) {
-            model.addAttribute("erro", e.getMessage());
-            return "sign_in";
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", e.getMessage())
+            );
         }
     }
 
     @PostMapping("/logout")
-    public String sair(HttpSession session){
+    public ResponseEntity<?> sair(HttpSession session){
         session.invalidate();
-        return "redirect:/login";
-    }
 
+        return ResponseEntity.ok(
+                Map.of("mensagem", "Logout realizado com sucesso.")
+        );
+    }
     // ---------- Arena (tela principal) ----------
 
     @GetMapping("/principal")
@@ -186,14 +216,14 @@ public class batalha_gladiadorController {
     public String atualizarDescricao(@PathVariable Long id, @RequestParam Long usuarioId,
                                      @RequestParam String descricao, HttpSession session){
         if (!logado(session) || !ehDoUsuarioLogado(id, session)) return "redirect:/principal";
-        gladiadorservice.atualizarDescricao(id, descricao);
+        gladiadorservice.atualizarDescricao(idDaSessao(session),id, descricao);
         return "redirect:/usuario/" + usuarioId;
     }
 
     @PostMapping("/gladiador/{id}/deletar")
     public String deletarGladiador(@PathVariable Long id, @RequestParam Long usuarioId, HttpSession session){
         if (!logado(session) || !ehDoUsuarioLogado(id, session)) return "redirect:/principal";
-        gladiadorservice.deletarGladiador(id);
+        gladiadorservice.deletarGladiador(idDaSessao(session),id);
         return "redirect:/usuario/" + usuarioId;
     }
 
