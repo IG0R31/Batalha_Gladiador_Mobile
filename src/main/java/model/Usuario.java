@@ -29,7 +29,7 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 150)
     @Email (message = "Email inválido.")
     @NotBlank(message="O e-mail é obrigatório")
-    @Size(max = 150,message="O tamanho máximo é 100 caracteres")
+    @Size(max = 150,message="O tamanho máximo é 150 caracteres")
     private String email;
 
     @Column(nullable = false, length = 150)

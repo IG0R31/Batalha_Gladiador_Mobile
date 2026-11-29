@@ -5,6 +5,7 @@ import java.util.Random;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import jakarta.validation.Valid;
 
 
 @Entity
@@ -48,11 +49,11 @@ public class Gladiador {
     @Column(name = "aparencia", nullable = false)
     @Min(1)
     @Max(34)
-    @NotNull
     private int aparencia;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @NotNull
     private Tier tier;
 
     //"VIVO" ou "MORTO" — mapeia o ENUM do banco
@@ -61,6 +62,7 @@ public class Gladiador {
     private String status;
 
     @Embedded
+    @Valid
     private AtributosBatalha atributos;
 
     //Construtor sem argumentos: usado pelo Thymeleaf (formulário) e pelo JPA (carregar do banco)

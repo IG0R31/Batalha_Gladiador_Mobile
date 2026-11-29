@@ -10,17 +10,14 @@ import java.util.Random;
 public class AtributosBatalha{
 
     @Column(nullable = false)
-    @NotNull
     @Positive
     private double forca;
 
     @Column(nullable = false)
-    @NotNull
     @Positive
     private double agilidade;
 
     @Column(nullable = false)
-    @NotNull
     @Positive
     private double stamina;
 

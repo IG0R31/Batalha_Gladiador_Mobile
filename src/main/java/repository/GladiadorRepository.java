@@ -24,4 +24,23 @@ public interface GladiadorRepository extends JpaRepository<Gladiador, Long> {
 
     //Busca por parte do nome, ignorando maiúsculas/minúsculas
     List<Gladiador> findByNomeContainingIgnoreCase(String nome);
+
+    List<Gladiador> findByOrderByBatalhasVencidasAsc();
+
+    List<Gladiador> findByUsuarioIdAndNomeContainingIgnoreCase(
+            Long usuarioId, String nome
+    );
+
+    // Ordenação por força
+    List<Gladiador> findByOrderByAtributosForcaAsc();
+    List<Gladiador> findByOrderByAtributosForcaDesc();
+
+    // Ordenação por agilidade
+    List<Gladiador> findByOrderByAtributosAgilidadeAsc();
+    List<Gladiador> findByOrderByAtributosAgilidadeDesc();
+
+    // Ordenação por stamina
+    List<Gladiador> findByOrderByAtributosStaminaAsc();
+    List<Gladiador> findByOrderByAtributosStaminaDesc();
+
 }
