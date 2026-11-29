@@ -7,9 +7,19 @@ import {API_URL} from "../config";
 async function verificar(res){
     if(res.ok) return res.status === 204 ? null : res.json();
     const corpo = await res.json().catch(() => ({}));
-    const msg = corpo.mensagem || (res.status === 404 ? "Registro não encontrado" : "Erro na operação");
+    let msg;
+    //3 tipos de erros 4xx.
+    if(res.status === 404){
+        msg = "Registro não encontrado";
+    } else if (res.status === 400){
+        msg = corpo.mensagem || "Erro de validação do registro";
+    } else {
+        msg = "Falha da API";
+    }
     throw new Error(msg);
 }
+
+
 
 //GET da API
 export async function apiGet(rota){
@@ -26,9 +36,16 @@ export async function apiPost(rota, corpo){
     });
     return verificar(res);
 }
-//A PUT é possui os mesmos headers de methods de POST
-export const apiPut = apiPost;
 
+// PUT da api
+export async function apiPut(rota, corpo){
+    const res = await fetch(`${API_URL}${rota}`, {
+        method: "PUT",
+        headers: { "Content-Type":"application/json"},
+        body: JSON.stringify(corpo)
+   });
+    return verificar(res);
+}
 // DELETE da API
 export async function apiDelete(rota){
     const res = await fetch(`${API_URL}${rota}`,{
@@ -45,7 +62,7 @@ export async function salvaSessao(usuarioId){
 }
 
 export async function getSessao(){
-    const id = await AsyncStorage.getItem("usuariId");
+    const id = await AsyncStorage.getItem("usuarioId");
     return id ? Number(id): null;
 }
 
