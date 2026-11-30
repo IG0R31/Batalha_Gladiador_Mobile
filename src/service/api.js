@@ -4,11 +4,20 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {API_URL} from "../config";
 
+//Headers de toda chamada: JSON + o id do mestre logado (X-Usuario-Id),
+//que o backend usa quando não há sessão/cookie
+async function montarHeaders(){
+    const usuarioId = await AsyncStorage.getItem("usuarioId");
+    const headers = {"Content-Type": "application/json"};
+    if (usuarioId) headers["X-Usuario-Id"] = usuarioId;
+    return headers;
+}
+
+//3 tipos de erros 4xx.
 async function verificar(res){
     if(res.ok) return res.status === 204 ? null : res.json();
     const corpo = await res.json().catch(() => ({}));
     let msg;
-    //3 tipos de erros 4xx.
     if(res.status === 404){
         msg = "Registro não encontrado";
     } else if (res.status === 400){
@@ -19,11 +28,9 @@ async function verificar(res){
     throw new Error(msg);
 }
 
-
-
 //GET da API
 export async function apiGet(rota){
-    const res = await fetch(`${API_URL}${rota}`);
+    const res = await fetch(`${API_URL}${rota}`, {headers: await montarHeaders()});
     return verificar(res);
 }
 
@@ -31,25 +38,27 @@ export async function apiGet(rota){
 export async function apiPost(rota, corpo){
     const res = await fetch(`${API_URL}${rota}`, {
         method: "POST",
-        headers: { "Content-Type":"application/json"},
+        headers: await montarHeaders(),
         body: JSON.stringify(corpo)
     });
     return verificar(res);
 }
 
-// PUT da api
-export async function apiPut(rota, corpo){
+//PATCH da api — edita parte do registro (ex.: descrição do gladiador)
+export async function apiPatch(rota, corpo){
     const res = await fetch(`${API_URL}${rota}`, {
-        method: "PUT",
-        headers: { "Content-Type":"application/json"},
+        method: "PATCH",
+        headers: await montarHeaders(),
         body: JSON.stringify(corpo)
-   });
+    });
     return verificar(res);
 }
-// DELETE da API
+
+//DELETE da api
 export async function apiDelete(rota){
-    const res = await fetch(`${API_URL}${rota}`,{
-        method:"DELETE"
+    const res = await fetch(`${API_URL}${rota}`, {
+        method: "DELETE",
+        headers: await montarHeaders()
     });
     return verificar(res);
 }
