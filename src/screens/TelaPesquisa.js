@@ -3,97 +3,82 @@ import { useState } from "react";
 import {
   FlatList,
   Pressable,
+  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { apiGet } from "../service/api";
+import { ESTILOS, CORES } from "../styles/tema";
 
 export default function TelaPesquisa({ navigation }) {
   const [nome, setNome] = useState("");
   const [resultados, setResultados] = useState([]);
+  const [buscou, setBuscou] = useState(false);
   const [erro, setErro] = useState(null);
 
   function pesquisar() {
     setErro(null);
+    setBuscou(true);
     apiGet(`/api/usuarios/pesquisar?q=${encodeURIComponent(nome)}`)
       .then(setResultados)
       .catch((e) => setErro(e.message));
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>PESQUISA</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Nome do gladiador"
-        value={nome}
-        onChangeText={setNome}
-        onSubmitEditing={pesquisar}
-      />
-      <Pressable style={styles.btn} onPress={pesquisar}>
-        <Text style={styles.btnTexto}>BUSCAR</Text>
-      </Pressable>
-      {erro && <Text style={styles.erro}>{erro}</Text>}
+    <SafeAreaView style={ESTILOS.celula}>
+      <View style={ESTILOS.cabecalho}>
+        <Text style={ESTILOS.titulo}>PESQUISA</Text>
+        <Text style={ESTILOS.subtitulo}>Encontre gladiadores pelo nome</Text>
+      </View>
 
-      <FlatList
-        style={{ width: "90%" }}
-        data={resultados}
-        keyExtractor={(g) => String(g.id)}
-        renderItem={({ item }) => (
-          <View style={styles.item}>
-            <Text style={styles.itemTexto}>
-              {item.nome} — {item.tier}
-            </Text>
-            <Pressable
-              onPress={() => navigation.navigate("GladiadorOutros", { gladiadorId: item.id })}
-            >
-              <Text style={styles.ver}>Ver</Text>
-            </Pressable>
-          </View>
+      <View style={ESTILOS.conteudo}>
+        <View style={ESTILOS.linha}>
+          <TextInput
+            style={[ESTILOS.entrada, ESTILOS.celulaExpandida]}
+            placeholder="Nome do gladiador"
+            value={nome}
+            onChangeText={setNome}
+            onSubmitEditing={pesquisar}
+          />
+          <Pressable style={[ESTILOS.botao, styles.alvo]} onPress={pesquisar}>
+            <Text style={ESTILOS.botaoTexto}>BUSCAR</Text>
+          </Pressable>
+        </View>
+
+        {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
+        {buscou && resultados.length === 0 && !erro && (
+          <Text style={ESTILOS.itemTexto}>Nenhum gladiador encontrado.</Text>
         )}
-      />
 
-      <Pressable style={styles.btn} onPress={() => navigation.navigate("Principal")}>
-        <Text style={styles.btnTexto}>Voltar à Arena</Text>
-      </Pressable>
-    </View>
+        <FlatList
+          data={resultados}
+          keyExtractor={(g) => String(g.id)}
+          renderItem={({ item }) => (
+            <View style={[ESTILOS.item, styles.linhaItem]}>
+              <Text style={ESTILOS.itemTexto}>
+                {item.nome} — {item.tier}
+              </Text>
+              <Pressable onPress={() => navigation.navigate("GladiadorOutros", { gladiadorId: item.id })}>
+                <Text style={styles.ver}>VER</Text>
+              </Pressable>
+            </View>
+          )}
+        />
+      </View>
+
+      <View style={ESTILOS.rodape}>
+        <Pressable style={[ESTILOS.botao, ESTILOS.botaoContorno]} onPress={() => navigation.navigate("Principal")}>
+          <Text style={ESTILOS.botaoContornoTexto}>VOLTAR</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    backgroundColor: "#cdedb3",
-  },
-  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  input: {
-    width: "70%",
-    backgroundColor: "#fff",
-    padding: 10,
-    borderRadius: 8,
-  },
-  erro: { color: "#b91c1c", textAlign: "center" },
-  item: {
-    backgroundColor: "#ffffffff",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 8,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  itemTexto: { color: "#134e4a", fontWeight: "600" },
-  ver: { color: "#0D9488", fontWeight: "700" },
-  btn: {
-    backgroundColor: "#0D9488",
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-  },
-  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
+  alvo: { paddingVertical: 12, paddingHorizontal: 20 },
+  linhaItem: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  ver: { color: CORES.primario, fontWeight: "800", letterSpacing: 1 },
 });

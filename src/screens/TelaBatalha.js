@@ -4,11 +4,13 @@ import {
   Alert,
   FlatList,
   Pressable,
+  SafeAreaView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { apiGet, apiPost, pegarSessao } from "../service/api";
+import { ESTILOS, CORES } from "../styles/tema";
 
 export default function TelaBatalha({ navigation, route }) {
   const [meus, setMeus] = useState([]);
@@ -50,79 +52,66 @@ export default function TelaBatalha({ navigation, route }) {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>ARENA DE BATALHA</Text>
-      {erro && <Text style={styles.erro}>{erro}</Text>}
-      {resultado && <Text style={styles.resultado}>{resultado}</Text>}
+    <SafeAreaView style={ESTILOS.celula}>
+      <View style={ESTILOS.cabecalho}>
+        <Text style={ESTILOS.titulo}>ARENA DE BATALHA</Text>
+        {resultado && <Text style={styles.resultado}>{resultado}</Text>}
+        {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
+      </View>
 
-      <Text style={styles.subtitulo}>Seu gladiador:</Text>
-      <FlatList
-        style={{ width: "90%", maxHeight: 130 }}
-        data={meus}
-        keyExtractor={(g) => String(g.id)}
-        renderItem={({ item }) => (
-          <Pressable
-            style={[styles.item, idA === item.id && styles.selecionado]}
-            onPress={() => setIdA(item.id)}
-          >
-            <Text style={styles.itemTexto}>{item.nome}</Text>
-          </Pressable>
-        )}
-      />
+      {/* Duas colunas: seu gladiador à esquerda, adversário à direita */}
+      <View style={[ESTILOS.conteudo, styles.corpo]}>
+        <View style={ESTILOS.celulaExpandida}>
+          <Text style={ESTILOS.tituloSecao}>SEU GLADIADOR</Text>
+          <FlatList
+            data={meus}
+            keyExtractor={(g) => String(g.id)}
+            ListEmptyComponent={<Text style={ESTILOS.itemTexto}>Nenhum gladiador.</Text>}
+            renderItem={({ item }) => (
+              <Pressable
+                style={[ESTILOS.item, idA === item.id && styles.selecionado]}
+                onPress={() => setIdA(item.id)}
+              >
+                <Text style={ESTILOS.itemTexto}>{item.nome}</Text>
+              </Pressable>
+            )}
+          />
+        </View>
 
-      <Text style={styles.subtitulo}>Adversário:</Text>
-      <FlatList
-        style={{ width: "90%", maxHeight: 130 }}
-        data={adversarios}
-        keyExtractor={(g) => String(g.id)}
-        renderItem={({ item }) => (
-          <Pressable
-            style={[styles.item, idB === item.id && styles.selecionado]}
-            onPress={() => setIdB(item.id)}
-          >
-            <Text style={styles.itemTexto}>
-              {item.nome} (de {item.usuario?.nome})
-            </Text>
-          </Pressable>
-        )}
-      />
+        <View style={ESTILOS.celulaExpandida}>
+          <Text style={ESTILOS.tituloSecao}>ADVERSÁRIO</Text>
+          <FlatList
+            data={adversarios}
+            keyExtractor={(g) => String(g.id)}
+            ListEmptyComponent={<Text style={ESTILOS.itemTexto}>Nenhum adversário.</Text>}
+            renderItem={({ item }) => (
+              <Pressable
+                style={[ESTILOS.item, idB === item.id && styles.selecionado]}
+                onPress={() => setIdB(item.id)}
+              >
+                <Text style={ESTILOS.itemTexto}>
+                  {item.nome} (de {item.usuario?.nome})
+                </Text>
+              </Pressable>
+            )}
+          />
+        </View>
+      </View>
 
-      <Pressable style={styles.btnAcao} onPress={lutar}>
-        <Text style={styles.btnTexto}>LUTAR</Text>
-      </Pressable>
-      <Pressable style={styles.link} onPress={() => navigation.navigate("Principal")}>
-        <Text>Voltar à Arena</Text>
-      </Pressable>
-    </View>
+      <View style={ESTILOS.rodape}>
+        <Pressable style={[ESTILOS.botao, ESTILOS.botaoDestaque]} onPress={lutar}>
+          <Text style={ESTILOS.botaoTexto}>LUTAR</Text>
+        </Pressable>
+        <Pressable style={ESTILOS.link} onPress={() => navigation.navigate("Principal")}>
+          <Text style={ESTILOS.linkTexto}>Voltar à Arena</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    backgroundColor: "#cdedb3",
-  },
-  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  subtitulo: { fontWeight: "700" },
-  erro: { color: "#b91c1c", textAlign: "center" },
-  resultado: { color: "#166534", fontWeight: "700" },
-  item: {
-    backgroundColor: "#ffffffff",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 6,
-  },
-  selecionado: { borderWidth: 2, borderColor: "#22C55E" },
-  itemTexto: { color: "#134e4a", fontWeight: "600" },
-  btnAcao: {
-    backgroundColor: "#16A34A",
-    paddingVertical: 14,
-    paddingHorizontal: 36,
-    borderRadius: 12,
-  },
-  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
-  link: { marginTop: 12 },
+  corpo: { flexDirection: "row", paddingHorizontal: 12 },
+  selecionado: { borderWidth: 2, borderColor: CORES.destaque },
+  resultado: { color: "#166534", fontWeight: "800", marginTop: 4 },
 });

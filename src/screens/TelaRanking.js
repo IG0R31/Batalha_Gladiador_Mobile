@@ -1,7 +1,8 @@
 //Tela de Ranking dos players e Usuário: pódio + FlatList com ordenação.
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { apiGet } from "../service/api";
+import { ESTILOS, CORES } from "../styles/tema";
 
 export default function TelaRanking({ navigation }) {
     const [ranking, setRanking] = useState([]);
@@ -21,73 +22,64 @@ export default function TelaRanking({ navigation }) {
     const podio = ranking.slice(0, 3);
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.titulo}>RANKING DOS GLADIADORES</Text>
-
-            {erro && <Text style={styles.erro}>{erro}</Text>}
-
-            <Pressable style={styles.btnOrdem} onPress={() => setCrescente(!crescente)}>
-                <Text style={styles.btnTexto}>
-                    {crescente ? "ORDEM: CRESCENTE ▲" : "ORDEM: DECRESCENTE ▼"}
-                </Text>
-            </Pressable>
-
-            {/* Pódio — 3 primeiros */}
-            {podio.length > 0 && (
-                <View style={styles.podio}>
-                    {podio.map((g, i) => (
-                        <Text key={g.id} style={styles.podioTexto}>
-                            {`${i + 1}º lugar: `}{g.nome} ({g.batalhasVencidas} vitórias)
-                        </Text>
-                    ))}
-                </View>
-            )}
-
-            {/* Listagem completa do ranking */}
-            <FlatList
-                style={{width: "90%"}}
-                data={ranking}
-                keyExtractor={(g) => String(g.id)}
-                renderItem={({ item }) => (
-                    <Text style={styles.itemTexto}>
-                        {item.nome} — {item.batalhasVencidas} vitórias
+        <SafeAreaView style={ESTILOS.celula}>
+            <View style={ESTILOS.cabecalho}>
+                <Text style={ESTILOS.titulo}>RANKING DOS GLADIADORES</Text>
+                <Pressable style={[ESTILOS.botao, styles.alternador]} onPress={() => setCrescente(!crescente)}>
+                    <Text style={ESTILOS.botaoTexto}>
+                        {crescente ? "ORDEM: CRESCENTE" : "ORDEM: DECRESCENTE"}
                     </Text>
-                )}
-            />
+                </Pressable>
+            </View>
 
-            <Pressable style={styles.btn} onPress={() => navigation.navigate("Principal")}>
-                <Text style={styles.btnTexto}>VOLTAR A ARENA</Text>
-            </Pressable>
-        </View>
+            <View style={ESTILOS.conteudo}>
+                {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
+
+                {/* Pódio — 3 primeiros */}
+                {podio.length > 0 && (
+                    <View style={ESTILOS.item}>
+                        <Text style={ESTILOS.tituloSecao}>PÓDIO</Text>
+                        {podio.map((g, i) => (
+                            <Text key={g.id} style={styles.podioLinha}>
+                                {`${i + 1}º lugar: `}{g.nome} ({g.batalhasVencidas} vitórias)
+                            </Text>
+                        ))}
+                    </View>
+                )}
+
+                {/* Listagem completa do ranking */}
+                <Text style={ESTILOS.tituloSecao}>CLASSIFICAÇÃO</Text>
+                <FlatList
+                    data={ranking}
+                    keyExtractor={(g) => String(g.id)}
+                    renderItem={({ item, index }) => (
+                        <View style={[ESTILOS.item, styles.linhaRanking]}>
+                            <Text style={styles.posicao}>{index + 1}</Text>
+                            <Text style={ESTILOS.itemTexto}>
+                                {item.nome} — {item.batalhasVencidas} vitórias
+                            </Text>
+                        </View>
+                    )}
+                />
+            </View>
+
+            <View style={ESTILOS.rodape}>
+                <Pressable style={[ESTILOS.botao, ESTILOS.botaoContorno]} onPress={() => navigation.navigate("Principal")}>
+                    <Text style={ESTILOS.botaoContornoTexto}>VOLTAR A ARENA</Text>
+                </Pressable>
+            </View>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        alignItems: "center",
-        gap: 12,
-        backgroundColor: "#cdedb3",
-        paddingTop: 48,
-        paddingHorizontal: 16,
-    },
-    titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-    erro: { color: "#b91c1c", textAlign: "center" },
-    podio: { alignItems: "center", marginBottom: 8 },
-    podioTexto: { fontSize: 16, fontWeight: "600" },
-    btnOrdem: {
-        backgroundColor: "#7C3AED",
+    alternador: {
+        backgroundColor: CORES.destaque,
         paddingVertical: 10,
-        paddingHorizontal: 20,
-        borderRadius: 12,
+        alignSelf: "flex-start",
+        marginTop: 10,
     },
-    itemTexto: { color: "#1F2937", paddingVertical: 6 },
-    btn: {
-        backgroundColor: "#0D9488",
-        paddingVertical: 12,
-        paddingHorizontal: 24,
-        borderRadius: 12,
-        marginBottom: 24,
-    },
-    btnTexto: { color: "#FFFFFF", fontWeight: "700" },
+    podioLinha: { fontSize: 15, fontWeight: "600", color: CORES.texto, marginTop: 4 },
+    linhaRanking: { flexDirection: "row", alignItems: "center", gap: 12 },
+    posicao: { fontWeight: "800", color: CORES.destaque },
 });
