@@ -63,6 +63,7 @@ public class Gladiador {
 
     @Embedded
     @Valid
+    @NotNull
     private AtributosBatalha atributos;
 
     //Construtor sem argumentos: usado pelo Thymeleaf (formulário) e pelo JPA (carregar do banco)

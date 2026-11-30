@@ -35,7 +35,6 @@ public class Usuario {
     @Column(nullable = false, length = 150)
     @NotBlank(message = "Senha é obrigatório")
     @Size(max = 150,message = "A senha pode ter no máximo 150 caracteres")
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
 
     @Column(nullable = false)

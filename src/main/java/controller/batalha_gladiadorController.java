@@ -41,7 +41,7 @@ public class batalha_gladiadorController {
         return imagens;
     }
 
-
+/* Métodos não obrigatórios para versão Mobile
     //  // ---------- Login / Redirecionamento direto ----------
     @GetMapping("/")
     public String redirect(){
@@ -53,6 +53,7 @@ public class batalha_gladiadorController {
     public String login(){
         return "log_in"; // templates/log_in.html
     }
+*/
 
     @PostMapping("/login")
     public ResponseEntity<?> entrar(@RequestBody Map<String, String> dados, HttpSession session){
@@ -174,7 +175,11 @@ public class batalha_gladiadorController {
                                 "nome", g.getNome(),
                                 "tier", g.getTier(),
                                 "imagem", g.getImagem(),
-                                "atributos", g.getAtributos()
+                                "atributos", g.getAtributos(),
+                                "usuario", Map.of(
+                                        "id", g.getUsuario().getId(),
+                                        "nome", g.getUsuario().getNome()
+                                )
                         )).toList()
         ));
     }
@@ -263,11 +268,17 @@ public class batalha_gladiadorController {
 
         Usuario usuario = usuarioservice.buscarUsuario(id);
 
+        Map<String, Object> dadosUsuario = new java.util.HashMap<>();
+
+        dadosUsuario.put("id", usuario.getId());
+        dadosUsuario.put("nome", usuario.getNome());
+
+        if (id.equals(idDaSessao(session))){
+            dadosUsuario.put("creditos", usuario.getCreditos());
+        }
+
         return ResponseEntity.ok(Map.of(
-                "usuario", Map.of(
-                        "id", usuario.getId(),
-                        "nome", usuario.getNome()
-                ),
+                "usuario", dadosUsuario,
                 "proprioPerfil", id.equals(idDaSessao(session)),
                 "gladiadores", gladiadorservice.listarGladiadores(id)
                         .stream().map(g -> Map.of(
@@ -366,17 +377,21 @@ public class batalha_gladiadorController {
         try {
             Gladiador gladiador = gladiadorservice.pesquisarGladiador(id);
 
-            return ResponseEntity.ok(Map.of(
-                    "id", gladiador.getId(),
-                    "nome", gladiador.getNome(),
-                    "descricao", gladiador.getDescricao() == null ? "" : gladiador.getDescricao(),
-                    "tier", gladiador.getTier(),
-                    "status", gladiador.getStatus(),
-                    "imagem", gladiador.getImagem(),
-                    "atributos", gladiador.getAtributos(),
-                    "batalhasVencidas", gladiador.getBatalhasVencidas(),
-                    "usuarioId", gladiador.getUsuario().getId(),
-                    "proprietario", gladiador.getUsuario().getId().equals(idDaSessao(session))
+            return ResponseEntity.ok(Map.ofEntries(
+                    Map.entry("id", gladiador.getId()),
+                    Map.entry("nome", gladiador.getNome()),
+                    Map.entry("descricao", gladiador.getDescricao() == null ? "" : gladiador.getDescricao()),
+                    Map.entry("tier", gladiador.getTier()),
+                    Map.entry("status", gladiador.getStatus()),
+                    Map.entry("imagem", gladiador.getImagem()),
+                    Map.entry("atributos", gladiador.getAtributos()),
+                    Map.entry("batalhasVencidas", gladiador.getBatalhasVencidas()),
+                    Map.entry("usuarioId", gladiador.getUsuario().getId()),
+                    Map.entry("proprietario", gladiador.getUsuario().getId().equals(idDaSessao(session))),
+                    Map.entry("usuario", Map.of(
+                            "id", gladiador.getUsuario().getId(),
+                            "nome", gladiador.getUsuario().getNome()
+                    ))
             ));
 
         } catch (IllegalArgumentException e){
@@ -505,6 +520,7 @@ public class batalha_gladiadorController {
     }
 
     //Verifica se o gladiador pertence ao usuário da sessão (bloqueia edição/deleção alheia)
+/*
     private boolean ehDoUsuarioLogado(Long gladiadorId, HttpSession session){
         try {
             Gladiador gladiador = gladiadorservice.pesquisarGladiador(gladiadorId);
@@ -512,6 +528,14 @@ public class batalha_gladiadorController {
         } catch (IllegalArgumentException e) {
             return false;
         }
+    }
+*/
+    //Versão mais visada para uso com a ApiErrosHandler
+    private boolean ehDoUsuarioLogado(Long gladiadorId, HttpSession session){
+
+        Gladiador gladiador = gladiadorservice.pesquisarGladiador(gladiadorId);
+
+        return gladiador.getUsuario().getId().equals(idDaSessao(session));
     }
 
     //Método auxiliar para validar as infos dos objetos
