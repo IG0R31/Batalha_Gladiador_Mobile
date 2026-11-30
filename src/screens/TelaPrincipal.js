@@ -2,7 +2,7 @@
 import {ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
-import {apiGet, pegarSessao} from "../service/api";
+import {apiGet, limparSessao, pegarSessao} from "../service/api";
 import { ESTILOS } from "../styles/tema";
 
 export default function TelaPrincipal({ navigation }) {
@@ -22,6 +22,11 @@ export default function TelaPrincipal({ navigation }) {
         }
     }
     useEffect(() => {carregar();}, []);
+
+    //Logout: limpa a sessão do mestre e volta para a tela de login
+    function sair(){
+        limparSessao().then(() => navigation.replace("Login"));
+    }
 
     if (carregando) return <ActivityIndicator style={styles.celula} size="large"/>;
     if (erro) return <Text style={styles.erro}>{erro}</Text>
@@ -71,6 +76,9 @@ export default function TelaPrincipal({ navigation }) {
               <Text style={ESTILOS.botaoContornoTexto}>PESQUISAR</Text>
             </Pressable>
           </View>
+          <Pressable style={ESTILOS.link} onPress={sair}>
+            <Text style={styles.sair}>TROCAR DE MESTRE / SAIR</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -83,4 +91,5 @@ const styles = StyleSheet.create({
     alvo: { backgroundColor: "#134e4a" },
     escuro: { backgroundColor: "#374151" },
     erro: { color: "#b91c1c", flex: 1, textAlign: "center" },
+    sair: { color: "#b91c1c", fontWeight: "700", letterSpacing: 1 },
 });

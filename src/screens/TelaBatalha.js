@@ -20,6 +20,9 @@ export default function TelaBatalha({ navigation, route }) {
   const [idB, setIdB] = useState(null); // adversário selecionado
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState(null);
+  const { width } = useWindowDimensions();
+  //Telas largas: duas colunas; telas estreitas (celular/dobrável dobrado): empilhado
+  const emDuasColunas = width >= 700;
 
   function carregar() {
     pegarSessao().then((id) => {
@@ -60,8 +63,8 @@ export default function TelaBatalha({ navigation, route }) {
         {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
       </View>
 
-      {/* Duas colunas: seu gladiador à esquerda, adversário à direita */}
-      <View style={[ESTILOS.conteudo, styles.corpo]}>
+      {/* Duas colunas em telas largas; empilhado em telas estreitas */}
+      <View style={[ESTILOS.conteudo, styles.corpo, emDuasColunas && styles.largura]}>
         <View style={ESTILOS.celulaExpandida}>
           <Text style={ESTILOS.tituloSecao}>SEU GLADIADOR</Text>
           <FlatList
@@ -112,7 +115,8 @@ export default function TelaBatalha({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  corpo: { flexDirection: "row", paddingHorizontal: 12 },
+  corpo: { paddingHorizontal: 12 },
+  largura: { flexDirection: "row", paddingHorizontal: 12 },
   selecionado: { borderWidth: 2, borderColor: CORES.destaque },
   resultado: { color: "#166534", fontWeight: "800", marginTop: 4 },
 });
