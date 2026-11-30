@@ -4,11 +4,12 @@ import {
   Alert,
   FlatList,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet, apiPost, pegarSessao } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
 

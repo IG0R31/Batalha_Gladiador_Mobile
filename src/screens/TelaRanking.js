@@ -1,6 +1,7 @@
 //Tela de Ranking dos players e Usuário: pódio + FlatList com ordenação.
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
 

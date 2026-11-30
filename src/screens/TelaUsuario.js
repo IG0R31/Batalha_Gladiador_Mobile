@@ -1,6 +1,7 @@
 //Perfil do mestre(Usuário) com os seus gladiadores - créditos + FlatList da API.
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet, pegarSessao } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
 
