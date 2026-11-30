@@ -15,3 +15,6 @@ export function personagemDoGladiador(gladiador){
     if(!(numero >= 1)) return PERSONAGENS[0];
     return PERSONAGENS[(numero - 1) % PERSONAGENS.length];
 }
+
+export { PERSONAGENS };
+export default PERSONAGENS;

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiPost, pegarSessao } from "../service/api";
-import { ESTILOS } from "../styles/tema";
+import { ESTILOS, CORES } from "../styles/tema";
 import { PERSONAGENS } from "../imagens/personagens";
 
 //Ajustar se os valores do enum Tier no backend mudarem
