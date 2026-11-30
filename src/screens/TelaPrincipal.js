@@ -1,6 +1,6 @@
 //Tela principal da Arena/Mestre
 
-import {ActivityIndicator, FlatList, Pressable, Text, View} from "react-native";
+import {ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View} from "react-native";
 import { useEffect, useState } from "react";
 import {apiGet, pegarSessao} from "../service/api";
 
