@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {
   FlatList,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -11,6 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
+import { personagemDoGladiador } from "../imagens/personagens";
 
 export default function TelaPesquisa({ navigation }) {
   const [nome, setNome] = useState("");
@@ -57,6 +59,7 @@ export default function TelaPesquisa({ navigation }) {
           keyExtractor={(g) => String(g.id)}
           renderItem={({ item }) => (
             <View style={[ESTILOS.item, styles.linhaItem]}>
+              <Image style={styles.avatar} resizeMode="contain" source={personagemDoGladiador(item)} />
               <Text style={ESTILOS.itemTexto}>
                 {item.nome} — {item.tier}
               </Text>
@@ -79,6 +82,7 @@ export default function TelaPesquisa({ navigation }) {
 
 const styles = StyleSheet.create({
   alvo: { paddingVertical: 12, paddingHorizontal: 20 },
-  linhaItem: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  linhaItem: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  avatar: { width: 40, height: 44 },
   ver: { color: CORES.primario, fontWeight: "800", letterSpacing: 1 },
 });

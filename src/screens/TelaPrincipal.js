@@ -1,9 +1,10 @@
 //Tela principal da Arena/Mestre
-import {ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View} from "react-native";
+import {ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
 import {apiGet, limparSessao, pegarSessao} from "../service/api";
 import { ESTILOS } from "../styles/tema";
+import { personagemDoGladiador } from "../imagens/personagens";
 
 export default function TelaPrincipal({ navigation }) {
     const[gladiadores, setGladiadores] = useState([]);
@@ -48,9 +49,10 @@ export default function TelaPrincipal({ navigation }) {
             }
             renderItem={({ item }) => (
               <Pressable
-                style={ESTILOS.item}
+                style={[ESTILOS.item, styles.linhaItem]}
                 onPress={() => navigation.navigate("GladiadorDetalhe", { gladiadorId: item.id })}
               >
+                <Image style={styles.avatar} resizeMode="contain" source={personagemDoGladiador(item)} />
                 <Text style={ESTILOS.itemTexto}>
                   {item.nome} — Tier {item.tier} ({item.batalhasVencidas} vitórias)
                 </Text>
@@ -90,6 +92,8 @@ const styles = StyleSheet.create({
     alinhado: { alignItems: "stretch" },
     alvo: { backgroundColor: "#134e4a" },
     escuro: { backgroundColor: "#374151" },
+    linhaItem: { flexDirection: "row", alignItems: "center", gap: 10 },
+    avatar: { width: 40, height: 44 },
     erro: { color: "#b91c1c", flex: 1, textAlign: "center" },
     sair: { color: "#b91c1c", fontWeight: "700", letterSpacing: 1 },
 });

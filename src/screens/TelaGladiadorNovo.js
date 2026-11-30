@@ -3,18 +3,14 @@ import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiPost, pegarSessao } from "../service/api";
-import { ESTILOS, CORES } from "../styles/tema";
+import { ESTILOS } from "../styles/tema";
+import { PERSONAGENS } from "../imagens/personagens";
 
 //Ajustar se os valores do enum Tier no backend mudarem
 const TIERS = ["BRONZE", "PRATA", "OURO"];
 
 //4 telas players disponíveis na criação (o backend sorteia/usa 1 a 34)
-const APARENCIAS = [
-    { n: 1, img: require("../../assets/imagens/GladiadoresSprites/1.png") },
-    { n: 2, img: require("../../assets/imagens/GladiadoresSprites/2.png") },
-    { n: 3, img: require("../../assets/imagens/GladiadoresSprites/3.png") },
-    { n: 4, img: require("../../assets/imagens/GladiadoresSprites/4.png") },
-];
+const APARENCIAS = [1, 2, 3, 4].map((n) => ({ n, img: PERSONAGENS[n - 1] }));
 
 export default function TelaGladiadorNovo({ navigation }) {
   const [nome, setNome] = useState("");

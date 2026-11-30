@@ -1,9 +1,10 @@
 //Tela de Ranking dos players e Usuário: pódio + FlatList com ordenação.
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
+import { personagemDoGladiador } from "../imagens/personagens";
 
 export default function TelaRanking({ navigation }) {
     const [ranking, setRanking] = useState([]);
@@ -55,6 +56,7 @@ export default function TelaRanking({ navigation }) {
                     keyExtractor={(g) => String(g.id)}
                     renderItem={({ item, index }) => (
                         <View style={[ESTILOS.item, styles.linhaRanking]}>
+                            <Image style={styles.avatar} resizeMode="contain" source={personagemDoGladiador(item)} />
                             <Text style={styles.posicao}>{index + 1}</Text>
                             <Text style={ESTILOS.itemTexto}>
                                 {item.nome} — {item.batalhasVencidas} vitórias
@@ -82,5 +84,6 @@ const styles = StyleSheet.create({
     },
     podioLinha: { fontSize: 15, fontWeight: "600", color: CORES.texto, marginTop: 4 },
     linhaRanking: { flexDirection: "row", alignItems: "center", gap: 12 },
+    avatar: { width: 40, height: 44 },
     posicao: { fontWeight: "800", color: CORES.destaque },
 });

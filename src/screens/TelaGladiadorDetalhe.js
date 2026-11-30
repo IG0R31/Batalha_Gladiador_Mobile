@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import {
   Alert,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiDelete, apiGet, apiPatch } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
+import { personagemDoGladiador } from "../imagens/personagens";
 
 export default function TelaGladiadorDetalhe({ navigation, route }) {
   const gladiadorId = route.params?.gladiadorId;
@@ -56,9 +58,12 @@ export default function TelaGladiadorDetalhe({ navigation, route }) {
 
   return (
     <SafeAreaView style={ESTILOS.celula}>
-      <View style={ESTILOS.cabecalho}>
-        <Text style={ESTILOS.titulo}>{g.nome}</Text>
-        <Text style={ESTILOS.subtitulo}>Tier {g.tier} — {g.status} — {g.batalhasVencidas} vitórias — dono: {g.usuario?.nome}</Text>
+      <View style={[ESTILOS.cabecalho, styles.topo]}>
+        <Image style={styles.avatar} resizeMode="contain" source={personagemDoGladiador(g)} />
+        <View style={ESTILOS.celulaExpandida}>
+          <Text style={ESTILOS.titulo}>{g.nome}</Text>
+          <Text style={ESTILOS.subtitulo}>Tier {g.tier} — {g.status} — {g.batalhasVencidas} vitórias — dono: {g.usuario?.nome}</Text>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={ESTILOS.conteudo}>
@@ -95,6 +100,8 @@ export default function TelaGladiadorDetalhe({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  topo: { flexDirection: "row", alignItems: "center", gap: 12 },
+  avatar: { width: 64, height: 70 },
   atributo: { color: CORES.texto, marginTop: 6 },
   descricao: { minHeight: 90, textAlignVertical: "top" },
 });

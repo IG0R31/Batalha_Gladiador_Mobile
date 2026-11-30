@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   Alert,
   FlatList,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -12,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet, apiPost, pegarSessao } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
+import { personagemDoGladiador } from "../imagens/personagens";
 
 export default function TelaBatalha({ navigation, route }) {
   const [meus, setMeus] = useState([]);
@@ -73,9 +75,10 @@ export default function TelaBatalha({ navigation, route }) {
             ListEmptyComponent={<Text style={ESTILOS.itemTexto}>Nenhum gladiador.</Text>}
             renderItem={({ item }) => (
               <Pressable
-                style={[ESTILOS.item, idA === item.id && styles.selecionado]}
+                style={[ESTILOS.item, styles.linhaItem, idA === item.id && styles.selecionado]}
                 onPress={() => setIdA(item.id)}
               >
+                <Image style={styles.avatar} resizeMode="contain" source={personagemDoGladiador(item)} />
                 <Text style={ESTILOS.itemTexto}>{item.nome}</Text>
               </Pressable>
             )}
@@ -90,9 +93,10 @@ export default function TelaBatalha({ navigation, route }) {
             ListEmptyComponent={<Text style={ESTILOS.itemTexto}>Nenhum adversário.</Text>}
             renderItem={({ item }) => (
               <Pressable
-                style={[ESTILOS.item, idB === item.id && styles.selecionado]}
+                style={[ESTILOS.item, styles.linhaItem, idB === item.id && styles.selecionado]}
                 onPress={() => setIdB(item.id)}
               >
+                <Image style={styles.avatar} resizeMode="contain" source={personagemDoGladiador(item)} />
                 <Text style={ESTILOS.itemTexto}>
                   {item.nome} (de {item.usuario?.nome})
                 </Text>
@@ -117,6 +121,8 @@ export default function TelaBatalha({ navigation, route }) {
 const styles = StyleSheet.create({
   corpo: { paddingHorizontal: 12 },
   largura: { flexDirection: "row", paddingHorizontal: 12 },
+  linhaItem: { flexDirection: "row", alignItems: "center", gap: 8 },
+  avatar: { width: 36, height: 40 },
   selecionado: { borderWidth: 2, borderColor: CORES.destaque },
   resultado: { color: "#166534", fontWeight: "800", marginTop: 4 },
 });

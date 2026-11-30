@@ -1,9 +1,10 @@
 //Detalhe apenas de VISUALIZAÇÃO de gladiadores de outros mestres.
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiGet } from "../service/api";
 import { ESTILOS, CORES } from "../styles/tema";
+import { personagemDoGladiador } from "../imagens/personagens";
 
 export default function TelaGladiadorOutros({ route, navigation }) {
   const gladiadorId = route.params?.gladiadorId;
@@ -26,7 +27,8 @@ export default function TelaGladiadorOutros({ route, navigation }) {
         {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
         {g && (
           <View style={ESTILOS.item}>
-            <Text style={ESTILOS.tituloSecao}>{g.nome}</Text>
+            <Image style={styles.avatar} resizeMode="contain" source={personagemDoGladiador(g)} />
+            <Text style={[ESTILOS.tituloSecao, styles.nome]}>{g.nome}</Text>
             <Text style={styles.detalhe}>Tier {g.tier} — Status: {g.status}</Text>
             <Text style={styles.detalhe}>Mestre: {g.usuario?.nome}</Text>
             <Text style={[ESTILOS.tituloSecao, styles.tituloAtributos]}>ATRIBUTOS</Text>
@@ -47,6 +49,8 @@ export default function TelaGladiadorOutros({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  avatar: { width: 84, height: 88, alignSelf: "center" },
+  nome: { alignSelf: "center", marginTop: 8 },
   detalhe: { color: CORES.textoSuave, marginTop: 6 },
   tituloAtributos: { marginTop: 14 },
 });
