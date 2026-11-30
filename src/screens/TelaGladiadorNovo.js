@@ -1,22 +1,75 @@
-//Criação de um Gladiador, recebe: Nome, Tieer, e grade de aparência
+//Criação de um Gladiador: nome, descrição, Tier e aparência - POST na API.
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { apiPost, pegarSessao } from "../service/api";
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
-
+//Ajustar se os valores do enum Tier no backend mudarem
+const TIERS = ["BRONZE", "PRATA", "OURO"];
 
 export default function TelaGladiadorNovo({ navigation }) {
+  const [nome, setNome] = useState("");
+  const [descricao, setDescricao] = useState("");
+  const [tier, setTier] = useState("BRONZE");
+  const [aparencia, setAparencia] = useState(0);
+  const [erro, setErro] = useState(null);
+
+  function criar() {
+    setErro(null);
+    pegarSessao().then((usuarioId) => {
+      apiPost(`/api/usuarios/${usuarioId}/gladiadores`, { nome, descricao, tier, aparencia })
+        .then(() => navigation.navigate("Usuario", { atualizada: true }))
+        .catch((e) => setErro(e.message));   // créditos insuficientes / validação
+    });
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>MONTE O SEU GLADIADOR</Text>
-      <Text style={styles.aviso}>
-        nome, descrição, Seletor de Tier aparencia da grade entram aqui.
-      </Text>
-      <Pressable
-        style={styles.btn}
-        onPress={() => navigation.navigate("Usuario")}
-      >
+
+      <TextInput
+        style={styles.input}
+        placeholder="Nome"
+        value={nome}
+        onChangeText={setNome}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Descrição (opcional)"
+        value={descricao}
+        onChangeText={setDescricao}
+      />
+
+      {/* Seletor de Tier */}
+      <View style={styles.linha}>
+        {TIERS.map((t) => (
+          <Pressable
+            key={t}
+            style={[styles.tier, tier === t && styles.selecionado]}
+            onPress={() => setTier(t)}
+          >
+            <Text style={tier === t ? styles.selecionadoTexto : styles.tierTexto}>{t}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {/* Grade de aparência (índice → imagem no backend) */}
+      <View style={styles.linha}>
+        {[0, 1, 2, 3].map((i) => (
+          <Pressable
+            key={i}
+            style={[styles.tier, aparencia === i && styles.selecionado]}
+            onPress={() => setAparencia(i)}
+          >
+            <Text>{i}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {erro && <Text style={styles.erro}>{erro}</Text>}
+      <Pressable style={styles.btn} onPress={criar}>
         <Text style={styles.btnTexto}>Criar</Text>
       </Pressable>
-      <Pressable style={styles.link} onPress={() => navigation.canGoBack()}>
+      <Pressable style={styles.link} onPress={() => navigation.goBack()}>
         <Text>Cancelar</Text>
       </Pressable>
     </View>
@@ -32,7 +85,23 @@ const styles = StyleSheet.create({
     backgroundColor: "#cdbde3",
   },
   titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  aviso: { color: "#6B7280", marginBottom: 16, textAlign: "center" },
+  input: {
+    width: "70%",
+    backgroundColor: "#fff",
+    padding: 10,
+    borderRadius: 8,
+  },
+  linha: { flexDirection: "row", gap: 8 },
+  tier: {
+    backgroundColor: "#fff",
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+  },
+  tierTexto: { color: "#374151" },
+  selecionado: { backgroundColor: "#0D9488" },
+  selecionadoTexto: { color: "#fff", fontWeight: "700" },
+  erro: { color: "#b91c1c", textAlign: "center" },
   btn: {
     backgroundColor: "#0D9488",
     paddingVertical: 12,

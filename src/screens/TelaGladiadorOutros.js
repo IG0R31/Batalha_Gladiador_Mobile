@@ -1,19 +1,41 @@
-//Detalhe de OUTROS gladiadores (outros players/usuários) - apenas para visualização.
+//Detalhe apenas de VISUALIZAÇÃO de gladiadores de outros mestres.
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { apiGet } from "../service/api";
 
-import { Pressable, Text, View } from "react-native";
+export default function TelaGladiadorOutros({ route, navigation }) {
+  const gladiadorId = route.params?.gladiadorId;
+  const [g, setG] = useState(null);
+  const [erro, setErro] = useState(null);
 
-export default function TelaGladiadorOutros({ navigation }) {
+  useEffect(() => {
+    apiGet(`/api/gladiadores/${gladiadorId}`)
+      .then(setG)
+      .catch((e) => setErro(e.message)); // registro não encontrado
+  }, [gladiadorId]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>OUTROS GLADIADORES</Text>
+
+      {erro && <Text style={styles.erro}>{erro}</Text>}
+
       <Text style={styles.aviso}>
-        imagem, badges, atributos e dono entram aqui (sem ações)
+        {g ? `${g.nome} — Tier ${g.tier} — ${g.status}` : ""}
       </Text>
-      <Pressable
-        style={styles.link}
-        onPress={() => navigation.navigate("Principal")}
-      >
-        <Text> Voltar á Arena</Text>
+      {g && (
+        <>
+          <Text>
+            ⚔️ Força {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
+            {g.atributos?.agilidade?.toFixed(1)} · Stamina{" "}
+            {g.atributos?.stamina?.toFixed(1)}
+          </Text>
+          <Text style={styles.itemTexto}>Mestre: {g.usuario?.nome}</Text>
+        </>
+      )}
+
+      <Pressable style={styles.link} onPress={() => navigation.goBack()}>
+        <Text>Voltar</Text>
       </Pressable>
     </View>
   );
@@ -28,6 +50,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#cdedb3",
   },
   titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  aviso: { color: "#6B7280", marginBottom: 16, textAlign: "center" },
+  aviso: { color: "#6B7280", marginBottom: 8, textAlign: "center" },
+  itemTexto: { color: "#134e4a", fontWeight: "600" },
+  erro: { color: "#b91c1c", textAlign: "center" },
   link: { marginTop: 12 },
 });

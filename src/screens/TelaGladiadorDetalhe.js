@@ -1,19 +1,82 @@
-//Pagina de Detalhe do Gladiador do próprio Mestre(usuário): atributos, editar descrição e excluir.
-import { Pressable, StyleSheet, Text, View } from "react-native";
+//Detalhe do Gladiador do próprio Mestre: atributos, editar descrição e excluir.
+import { useEffect, useState } from "react";
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { apiDelete, apiGet, apiPut } from "../service/api";
 
+export default function TelaGladiadorDetalhe({ navigation, route }) {
+  const gladiadorId = route.params?.gladiadorId;
+  const [g, setG] = useState(null);
+  const [descricao, setDescricao] = useState("");
 
-export default function TelaGladiadorDetalhe({ navigation }) {
+  function carregar() {
+    apiGet(`/api/gladiadores/${gladiadorId}`)
+      .then((d) => {
+        setG(d);
+        setDescricao(d.descricao ?? "");
+      })
+      .catch((e) => Alert.alert("Erro", e.message)); // registro não encontrado
+  }
+
+  useEffect(() => {
+    carregar();
+  }, [gladiadorId]);
+
+  function salvar() {
+    apiPut(`/api/gladiadores/${gladiadorId}/descricao`, { descricao })
+      .then(() => Alert.alert("Sucesso", "Descrição atualizada!"))
+      .catch((e) => Alert.alert("Erro", e.message));
+  }
+
+  //Exclusão só acontece após confirmação do mestre
+  function excluir() {
+    Alert.alert("Excluir gladiador", "Esta ação não pode ser desfeita.", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Excluir",
+        style: "destructive",
+        onPress: () =>
+          apiDelete(`/api/gladiadores/${gladiadorId}`)
+            .then(() => navigation.goBack())
+            .catch((e) => Alert.alert("Erro", e.message)),
+      },
+    ]);
+  }
+
+  if (!g) return null;
+
   return (
     <View style={styles.container}>
-      <Text styles={styles.titulo}>SEUS GLADIADORES</Text>
-      <Text styles={styles.aviso}>
-        imagem, badges, atributos (força/agilidade/stamin), editar descrição e
-        excluir ficam aqui.
+      <Text style={styles.titulo}>{g.nome}</Text>
+      <Text style={styles.aviso}>
+        Tier {g.tier} — {g.status} — {g.batalhasVencidas} vitórias — dono:{" "}
+        {g.usuario?.nome}
       </Text>
-      <Pressable
-        style={styles.link}
-        onPress={() => navigation.navigate("Usuário")}
-      >
+      <Text style={styles.atributos}>
+        ⚔️ Força {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
+        {g.atributos?.agilidade?.toFixed(1)} · Stamina{" "}
+        {g.atributos?.stamina?.toFixed(1)}
+      </Text>
+
+      <TextInput
+        style={styles.input}
+        multiline
+        value={descricao}
+        onChangeText={setDescricao}
+      />
+      <Pressable style={styles.btn} onPress={salvar}>
+        <Text style={styles.btnTexto}>Salvar descrição</Text>
+      </Pressable>
+      <Pressable style={[styles.btn, styles.btnExcluir]} onPress={excluir}>
+        <Text style={styles.btnTexto}>EXCLUIR</Text>
+      </Pressable>
+      <Pressable style={styles.link} onPress={() => navigation.navigate("Usuario")}>
         <Text>Voltar aos gladiadores</Text>
       </Pressable>
     </View>
@@ -27,8 +90,26 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 12,
     backgroundColor: "#cdedb3",
+    paddingHorizontal: 16,
   },
   titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  aviso: { color: "#6B7280", marginBottom: 16, textAlign: "center" },
+  aviso: { color: "#6B7280", marginBottom: 4, textAlign: "center" },
+  atributos: { fontWeight: "600", marginBottom: 8, textAlign: "center" },
+  input: {
+    width: "80%",
+    minHeight: 60,
+    backgroundColor: "#fff",
+    padding: 10,
+    borderRadius: 8,
+  },
+  erro: { color: "#b91c1c", textAlign: "center" },
+  btn: {
+    backgroundColor: "#0D9488",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  btnExcluir: { backgroundColor: "#b91c1c" },
+  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
   link: { marginTop: 12 },
 });
