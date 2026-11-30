@@ -11,8 +11,12 @@ export default function TelaUsuario({ navigation, route }) {
   useEffect(() => {
     pegarSessao().then((id) => {
       if (!id) return;
-      apiGet(`/api/usuarios/${id}`).then(setUsuario).catch((e) => setErro(e.message));
-      apiGet(`/api/usuarios/${id}/gladiadores`).then(setGladiadores).catch(() => {});
+      apiGet(`/api/usuarios/usuario/${id}`)
+        .then((dados) => {
+          setUsuario(dados.usuario);
+          setGladiadores(dados.gladiadores);
+        })
+        .catch((e) => setErro(e.message));
     });
   }, [route.params?.atualizada]);   // recarrega ao voltar do "novo gladiador"
 

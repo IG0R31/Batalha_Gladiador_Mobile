@@ -17,7 +17,7 @@ export default function TelaPesquisa({ navigation }) {
 
   function pesquisar() {
     setErro(null);
-    apiGet(`/api/gladiadores/pesquisar?nome=${encodeURIComponent(nome)}`)
+    apiGet(`/api/usuarios/pesquisar?q=${encodeURIComponent(nome)}`)
       .then(setResultados)
       .catch((e) => setErro(e.message));
   }

@@ -16,7 +16,8 @@ export default function TelaPrincipal({ navigation }) {
     async function carregar(){
         try{
             const id = await pegarSessao();
-            setGladiadores(await apiGet(`/api/usuarios/${id}/gladiadores`));
+            const dados = await apiGet(`/api/usuarios/usuario/${id}`);
+            setGladiadores(dados.gladiadores);
         } catch(e) {
             setErro(e.message); //caso o registro não seja encontrado
         } finally {

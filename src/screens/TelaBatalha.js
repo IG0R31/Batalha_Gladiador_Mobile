@@ -21,12 +21,12 @@ export default function TelaBatalha({ navigation, route }) {
   function carregar() {
     pegarSessao().then((id) => {
       if (!id) return;
-      apiGet(`/api/usuarios/${id}/gladiadores`)
-        .then((lista) => setMeus(lista.filter((g) => g.status === "VIVO")))
+      apiGet(`/api/usuarios/batalha`)
+        .then((dados) => {
+          setMeus(dados.meusGladiadores);
+          setAdversarios(dados.adversarios);
+        })
         .catch((e) => setErro(e.message));
-      apiGet(`/api/usuarios/${id}/adversarios`)
-        .then(setAdversarios)
-        .catch(() => {});
     });
   }
 
@@ -41,14 +41,12 @@ export default function TelaBatalha({ navigation, route }) {
       setErro("Escolha o seu gladiador e um adversário");
       return;
     }
-    pegarSessao().then((usuarioId) => {
-      apiPost(`/api/batalhas?usuarioId=${usuarioId}&idA=${idA}&idB=${idB}`)
-        .then((r) => {
-          setResultado(`🏆 VENCEU: ${r.vencedor}`);
-          carregar(); // status/vitórias mudaram no backend
-        })
-        .catch((e) => Alert.alert("Erro", e.message));
-    });
+    apiPost(`/api/usuarios/batalha?gladiadorA=${idA}&gladiadorB=${idB}`, {})
+      .then((r) => {
+        setResultado(`VENCEU: ${r.vencedor.nome}`);
+        carregar(); // status/vitórias mudaram no backend
+      })
+      .catch((e) => Alert.alert("Erro", e.message));
   }
 
   return (

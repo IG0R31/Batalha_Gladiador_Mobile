@@ -11,7 +11,7 @@ export default function TelaRanking({ navigation }) {
 
     //Busca na montagem e refaz a cada troca de ordem (asc/desc)
     useEffect(() => {
-        apiGet(`/api/gladiadores/ranking?atributo=batalhasVencidas&ordem=${crescente ? "asc" : "desc"}`)
+        apiGet(`/api/usuarios/ranking?atributo=vitorias&ordem=${crescente ? "asc" : "desc"}`)
             .then(setRanking)
             .catch((e) => setErro(e.message))
             .finally(() => setCarregando(false));
@@ -37,7 +37,7 @@ export default function TelaRanking({ navigation }) {
                 <View style={styles.podio}>
                     {podio.map((g, i) => (
                         <Text key={g.id} style={styles.podioTexto}>
-                            {["🥇", "🥈", "🥉"][i]} {g.nome} ({g.batalhasVencidas} vitórias)
+                            {`${i + 1}º lugar: `}{g.nome} ({g.batalhasVencidas} vitórias)
                         </Text>
                     ))}
                 </View>

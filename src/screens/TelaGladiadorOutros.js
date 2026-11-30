@@ -9,7 +9,7 @@ export default function TelaGladiadorOutros({ route, navigation }) {
   const [erro, setErro] = useState(null);
 
   useEffect(() => {
-    apiGet(`/api/gladiadores/${gladiadorId}`)
+    apiGet(`/api/usuarios/gladiador/${gladiadorId}`)
       .then(setG)
       .catch((e) => setErro(e.message)); // registro não encontrado
   }, [gladiadorId]);
@@ -26,7 +26,7 @@ export default function TelaGladiadorOutros({ route, navigation }) {
       {g && (
         <>
           <Text>
-            ⚔️ Força {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
+            Força: {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
             {g.atributos?.agilidade?.toFixed(1)} · Stamina{" "}
             {g.atributos?.stamina?.toFixed(1)}
           </Text>

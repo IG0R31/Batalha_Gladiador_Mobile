@@ -11,7 +11,7 @@ export default function TelaCadastro({ navigation }) {
 
   function cadastrar() {
     setErro(null);
-    apiPost("/api/usuarios", { nome, email, senha })
+    apiPost("/api/usuarios/cadastro", { nome, email, senha })
       .then(() => {
         Alert.alert("Sucesso", "Mestre cadastrado!");
         navigation.navigate("Login");        // sucesso → volta ao login

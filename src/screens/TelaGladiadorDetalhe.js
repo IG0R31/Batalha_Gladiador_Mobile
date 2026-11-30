@@ -8,7 +8,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { apiDelete, apiGet, apiPut } from "../service/api";
+import { apiDelete, apiGet, apiPatch } from "../service/api";
 
 export default function TelaGladiadorDetalhe({ navigation, route }) {
   const gladiadorId = route.params?.gladiadorId;
@@ -16,7 +16,7 @@ export default function TelaGladiadorDetalhe({ navigation, route }) {
   const [descricao, setDescricao] = useState("");
 
   function carregar() {
-    apiGet(`/api/gladiadores/${gladiadorId}`)
+    apiGet(`/api/usuarios/gladiador/${gladiadorId}`)
       .then((d) => {
         setG(d);
         setDescricao(d.descricao ?? "");
@@ -29,7 +29,7 @@ export default function TelaGladiadorDetalhe({ navigation, route }) {
   }, [gladiadorId]);
 
   function salvar() {
-    apiPut(`/api/gladiadores/${gladiadorId}/descricao`, { descricao })
+    apiPatch(`/api/usuarios/gladiador/${gladiadorId}/descricao`, { descricao })
       .then(() => Alert.alert("Sucesso", "Descrição atualizada!"))
       .catch((e) => Alert.alert("Erro", e.message));
   }
@@ -42,7 +42,7 @@ export default function TelaGladiadorDetalhe({ navigation, route }) {
         text: "Excluir",
         style: "destructive",
         onPress: () =>
-          apiDelete(`/api/gladiadores/${gladiadorId}`)
+          apiDelete(`/api/usuarios/gladiador/${gladiadorId}`)
             .then(() => navigation.goBack())
             .catch((e) => Alert.alert("Erro", e.message)),
       },
@@ -59,7 +59,7 @@ export default function TelaGladiadorDetalhe({ navigation, route }) {
         {g.usuario?.nome}
       </Text>
       <Text style={styles.atributos}>
-        ⚔️ Força {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
+        Força: {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
         {g.atributos?.agilidade?.toFixed(1)} · Stamina{" "}
         {g.atributos?.stamina?.toFixed(1)}
       </Text>

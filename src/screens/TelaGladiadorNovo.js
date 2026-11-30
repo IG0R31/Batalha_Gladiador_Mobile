@@ -16,7 +16,7 @@ export default function TelaGladiadorNovo({ navigation }) {
   function criar() {
     setErro(null);
     pegarSessao().then((usuarioId) => {
-      apiPost(`/api/usuarios/${usuarioId}/gladiadores`, { nome, descricao, tier, aparencia })
+      apiPost(`/api/usuarios/usuario/${usuarioId}/gladiador/salvar`, { nome, descricao, tier, aparencia })
         .then(() => navigation.navigate("Usuario", { atualizada: true }))
         .catch((e) => setErro(e.message));   // créditos insuficientes / validação
     });
