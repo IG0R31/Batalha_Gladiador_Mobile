@@ -1,18 +1,26 @@
 //Criação de um Gladiador: nome, descrição, Tier e aparência - POST na API.
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiPost, pegarSessao } from "../service/api";
-import { ESTILOS } from "../styles/tema";
+import { ESTILOS, CORES } from "../styles/tema";
 
 //Ajustar se os valores do enum Tier no backend mudarem
 const TIERS = ["BRONZE", "PRATA", "OURO"];
+
+//4 telas players disponíveis na criação (o backend sorteia/usa 1 a 34)
+const APARENCIAS = [
+    { n: 1, img: require("../../assets/imagens/GladiadoresSprites/1.png") },
+    { n: 2, img: require("../../assets/imagens/GladiadoresSprites/2.png") },
+    { n: 3, img: require("../../assets/imagens/GladiadoresSprites/3.png") },
+    { n: 4, img: require("../../assets/imagens/GladiadoresSprites/4.png") },
+];
 
 export default function TelaGladiadorNovo({ navigation }) {
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [tier, setTier] = useState("BRONZE");
-  const [aparencia, setAparencia] = useState(0);
+  const [aparencia, setAparencia] = useState(1);
   const [erro, setErro] = useState(null);
 
   function criar() {
@@ -56,14 +64,15 @@ export default function TelaGladiadorNovo({ navigation }) {
         </View>
 
         <Text style={ESTILOS.tituloSecao}>APARÊNCIA</Text>
+        {/* 4 telas players selecionáveis */}
         <View style={ESTILOS.linha}>
-          {[0, 1, 2, 3].map((i) => (
+          {APARENCIAS.map((a) => (
             <Pressable
-              key={i}
-              style={[ESTILOS.botao, styles.tier, styles.gradeAparencia, aparencia === i && ESTILOS.botaoDestaque]}
-              onPress={() => setAparencia(i)}
+              key={a.n}
+              style={[ESTILOS.item, styles.celulaAparencia, aparencia === a.n && styles.selecionada]}
+              onPress={() => setAparencia(a.n)}
             >
-              <Text style={ESTILOS.botaoTexto}>{i}</Text>
+              <Image style={styles.sprite} resizeMode="contain" source={a.img} />
             </Pressable>
           ))}
         </View>
@@ -86,5 +95,7 @@ export default function TelaGladiadorNovo({ navigation }) {
 const styles = StyleSheet.create({
   descricao: { minHeight: 80, textAlignVertical: "top" },
   tier: { flex: 1, paddingVertical: 12 },
-  gradeAparencia: { paddingVertical: 18 },
+  celulaAparencia: { flex: 1, alignItems: "center", paddingVertical: 10 },
+  sprite: { width: 76, height: 84, alignSelf: "center" },
+  selecionada: { borderWidth: 3, borderColor: CORES.destaque },
 });

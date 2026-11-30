@@ -39,7 +39,7 @@ export const ESTILOS = StyleSheet.create({
     borderWidth: 2,
     borderColor: CORES.primario,
   },
-  botaoTexto: { color: "#FFFFFF", fontWeight: "700", letterSpacing: 1 },
+  botaoTexto: { color: "#FFFFFF", fontWeight: "700", letterSpacing: 1, textAlign: "center" },
   botaoContornoTexto: { color: CORES.primario, fontWeight: "700" },
 
   item: {
