@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import {
   Alert,
   Pressable,
+  SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { apiDelete, apiGet, apiPatch } from "../service/api";
+import { ESTILOS, CORES } from "../styles/tema";
 
 export default function TelaGladiadorDetalhe({ navigation, route }) {
   const gladiadorId = route.params?.gladiadorId;
@@ -52,64 +55,46 @@ export default function TelaGladiadorDetalhe({ navigation, route }) {
   if (!g) return null;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>{g.nome}</Text>
-      <Text style={styles.aviso}>
-        Tier {g.tier} — {g.status} — {g.batalhasVencidas} vitórias — dono:{" "}
-        {g.usuario?.nome}
-      </Text>
-      <Text style={styles.atributos}>
-        Força: {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
-        {g.atributos?.agilidade?.toFixed(1)} · Stamina{" "}
-        {g.atributos?.stamina?.toFixed(1)}
-      </Text>
+    <SafeAreaView style={ESTILOS.celula}>
+      <View style={ESTILOS.cabecalho}>
+        <Text style={ESTILOS.titulo}>{g.nome}</Text>
+        <Text style={ESTILOS.subtitulo}>Tier {g.tier} — {g.status} — {g.batalhasVencidas} vitórias — dono: {g.usuario?.nome}</Text>
+      </View>
 
-      <TextInput
-        style={styles.input}
-        multiline
-        value={descricao}
-        onChangeText={setDescricao}
-      />
-      <Pressable style={styles.btn} onPress={salvar}>
-        <Text style={styles.btnTexto}>Salvar descrição</Text>
-      </Pressable>
-      <Pressable style={[styles.btn, styles.btnExcluir]} onPress={excluir}>
-        <Text style={styles.btnTexto}>EXCLUIR</Text>
-      </Pressable>
-      <Pressable style={styles.link} onPress={() => navigation.navigate("Usuario")}>
-        <Text>Voltar aos gladiadores</Text>
-      </Pressable>
-    </View>
+      <ScrollView contentContainerStyle={ESTILOS.conteudo}>
+        {/* Ficha de atributos */}
+        <View style={ESTILOS.item}>
+          <Text style={ESTILOS.tituloSecao}>ATRIBUTOS</Text>
+          <Text style={styles.atributo}>FORÇA: {g.atributos?.forca?.toFixed(1)}</Text>
+          <Text style={styles.atributo}>AGILIDADE: {g.atributos?.agilidade?.toFixed(1)}</Text>
+          <Text style={styles.atributo}>STAMINA: {g.atributos?.stamina?.toFixed(1)}</Text>
+        </View>
+
+        <Text style={ESTILOS.tituloSecao}>DESCRIÇÃO</Text>
+        <TextInput
+          style={[ESTILOS.entrada, styles.descricao]}
+          multiline
+          value={descricao}
+          onChangeText={setDescricao}
+        />
+        <Pressable style={ESTILOS.botao} onPress={salvar}>
+          <Text style={ESTILOS.botaoTexto}>SALVAR DESCRIÇÃO</Text>
+        </Pressable>
+      </ScrollView>
+
+      <View style={ESTILOS.rodape}>
+        <Pressable style={[ESTILOS.botao, ESTILOS.botaoPerigo]} onPress={excluir}>
+          <Text style={ESTILOS.botaoTexto}>EXCLUIR</Text>
+        </Pressable>
+        <Pressable style={ESTILOS.link} onPress={() => navigation.navigate("Usuario")}>
+          <Text style={ESTILOS.linkTexto}>Voltar aos gladiadores</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    backgroundColor: "#cdedb3",
-    paddingHorizontal: 16,
-  },
-  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  aviso: { color: "#6B7280", marginBottom: 4, textAlign: "center" },
-  atributos: { fontWeight: "600", marginBottom: 8, textAlign: "center" },
-  input: {
-    width: "80%",
-    minHeight: 60,
-    backgroundColor: "#fff",
-    padding: 10,
-    borderRadius: 8,
-  },
-  erro: { color: "#b91c1c", textAlign: "center" },
-  btn: {
-    backgroundColor: "#0D9488",
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-  },
-  btnExcluir: { backgroundColor: "#b91c1c" },
-  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
-  link: { marginTop: 12 },
+  atributo: { color: CORES.texto, marginTop: 6 },
+  descricao: { minHeight: 90, textAlignVertical: "top" },
 });

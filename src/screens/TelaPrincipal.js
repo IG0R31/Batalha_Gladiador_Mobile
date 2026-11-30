@@ -1,18 +1,14 @@
 //Tela principal da Arena/Mestre
-
-import {ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View} from "react-native";
+import {ActivityIndicator, FlatList, Pressable, SafeAreaView, StyleSheet, Text, View} from "react-native";
 import { useEffect, useState } from "react";
 import {apiGet, pegarSessao} from "../service/api";
-
-/// APLICAÇÃO BACK-END
-//import de gladiadores e telas de carregamento
+import { ESTILOS } from "../styles/tema";
 
 export default function TelaPrincipal({ navigation }) {
     const[gladiadores, setGladiadores] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro ] = useState(null);
 
-    //tela de carregamento
     async function carregar(){
         try{
             const id = await pegarSessao();
@@ -26,84 +22,64 @@ export default function TelaPrincipal({ navigation }) {
     }
     useEffect(() => {carregar();}, []);
 
-    if (carregando) return <ActivityIndicator style={styles.container}/>;
+    if (carregando) return <ActivityIndicator style={styles.celula} size="large"/>;
     if (erro) return <Text style={styles.erro}>{erro}</Text>
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>ARENA</Text>
+    return (
+      <SafeAreaView style={[ESTILOS.celula, styles.fundo]}>
+        <View style={ESTILOS.cabecalho}>
+          <Text style={ESTILOS.titulo}>ARENA</Text>
+          <Text style={ESTILOS.subtitulo}>O que faremos hoje?</Text>
+        </View>
 
-      {/* Lista dos gladiadores vindos da API */}
-      <FlatList
-        style={{width: "90%", marginVertical: 8}}
-        data={gladiadores}
-        keyExtractor={(g) => String(g.id)}
-        renderItem={({ item }) => (
-          <Pressable
-            style={styles.itemList}
-            onPress={() => navigation.navigate("GladiadorDetalhe", { gladiadorId: item.id })}
-          >
-            <Text style={styles.itemTexto}>
-              {item.nome} — Tier {item.tier} ({item.batalhasVencidas} vitórias)
-            </Text>
-          </Pressable>
-        )}
-      />
+        <View style={ESTILOS.conteudo}>
+          <Text style={ESTILOS.tituloSecao}>MEUS GLADIADORES</Text>
+          <FlatList
+            data={gladiadores}
+            keyExtractor={(g) => String(g.id)}
+            ListEmptyComponent={
+              <Text style={ESTILOS.itemTexto}>Você ainda não tem gladiadores.</Text>
+            }
+            renderItem={({ item }) => (
+              <Pressable
+                style={ESTILOS.item}
+                onPress={() => navigation.navigate("GladiadorDetalhe", { gladiadorId: item.id })}
+              >
+                <Text style={ESTILOS.itemTexto}>
+                  {item.nome} — Tier {item.tier} ({item.batalhasVencidas} vitórias)
+                </Text>
+              </Pressable>
+            )}
+          />
+        </View>
 
-      <Pressable
-        style={styles.btn}
-        onPress={() => navigation.navigate("Usuario")}
-      >
-        <Text style={styles.btnTexto}>SEUS GLADIADORES</Text>
-      </Pressable>
-
-      <Pressable
-        style={styles.btnAcao}
-        onPress={() => navigation.navigate("Batalha")}
-      >
-        <Text style={styles.btnTexto}>BATALHAR</Text>
-      </Pressable>
-      <Pressable style={styles.btn} onPress={() => navigation.navigate("Ranking")}>
-          <Text style={styles.btnTexto}>RANKING</Text>
-      </Pressable>
-      <Pressable
-        style={styles.btn}
-        onPress={() => navigation.navigate("Pesquisa")}
-      >
-        <Text style={styles.btnTexto}>PESQUISAR</Text>
-      </Pressable>
-    </View>
-  );
+        <View style={ESTILOS.rodape}>
+          <View style={[ESTILOS.linha, styles.alinhado]}>
+            <Pressable style={[ESTILOS.botao, ESTILOS.celulaExpandida, styles.alvo]} onPress={() => navigation.navigate("Usuario")}>
+              <Text style={ESTILOS.botaoTexto}>GLADIADORES</Text>
+            </Pressable>
+            <Pressable style={[ESTILOS.botao, ESTILOS.botaoDestaque, ESTILOS.celulaExpandida]} onPress={() => navigation.navigate("Batalha")}>
+              <Text style={ESTILOS.botaoTexto}>BATALHAR</Text>
+            </Pressable>
+          </View>
+          <View style={[ESTILOS.linha, styles.alinhado]}>
+            <Pressable style={[ESTILOS.botao, ESTILOS.celulaExpandida, styles.escuro]} onPress={() => navigation.navigate("Ranking")}>
+              <Text style={ESTILOS.botaoTexto}>RANKING</Text>
+            </Pressable>
+            <Pressable style={[ESTILOS.botao, ESTILOS.botaoContorno, ESTILOS.celulaExpandida]} onPress={() => navigation.navigate("Pesquisa")}>
+              <Text style={ESTILOS.botaoContornoTexto}>PESQUISAR</Text>
+            </Pressable>
+          </View>
+        </View>
+      </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    backgroundColor: "#cdbde3",
-  },
-  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 16 },
-  btn: {
-    backgroundColor: "#0D9488",
-    paddingVertical: 12,
-    paddingHorizontal: 28,
-    borderRadius: 12,
-  },
-  btnAcao: {
-    backgroundColor: "#16A34A",
-    paddingVertical: 14,
-    paddingHorizontal: 36,
-    borderRadius: 12,
-  },
-  itemList: {
-    backgroundColor: "#ffffffff",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
-  itemTexto: { color: "#134e4a", fontWeight: "600" },
-  erro: { color: "#b91c1c", marginVertical: 8, textAlign: "center" },
-  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
+    fundo: { backgroundColor: "#cdedb3" },
+    celula: { flex: 1 },
+    alinhado: { alignItems: "stretch" },
+    alvo: { backgroundColor: "#134e4a" },
+    escuro: { backgroundColor: "#374151" },
+    erro: { color: "#b91c1c", flex: 1, textAlign: "center" },
 });

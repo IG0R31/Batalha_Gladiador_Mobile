@@ -1,7 +1,8 @@
 //Perfil do mestre(Usuário) com os seus gladiadores - créditos + FlatList da API.
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { apiGet, pegarSessao } from "../service/api";
+import { ESTILOS, CORES } from "../styles/tema";
 
 export default function TelaUsuario({ navigation, route }) {
   const [usuario, setUsuario] = useState(null);
@@ -21,65 +22,53 @@ export default function TelaUsuario({ navigation, route }) {
   }, [route.params?.atualizada]);   // recarrega ao voltar do "novo gladiador"
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>SEUS GLADIADORES</Text>
-      {erro && <Text style={styles.erro}>{erro}</Text>}
-      <Text style={styles.aviso}>
-        Mestre {usuario?.nome} — {usuario?.creditos} créditos
-      </Text>
+    <SafeAreaView style={ESTILOS.celula}>
+      <View style={ESTILOS.cabecalho}>
+        <Text style={ESTILOS.titulo}>SEUS GLADIADORES</Text>
+        {/* Cartão do mestre com o saldo */}
+        <View style={[ESTILOS.item, styles.cartaoMestre]}>
+          <Text style={ESTILOS.itemTexto}>Mestre: {usuario?.nome}</Text>
+          <Text style={styles.creditos}>{usuario?.creditos} CRÉDITOS</Text>
+        </View>
+      </View>
 
-      <FlatList
-        style={{ width: "90%" }}
-        data={gladiadores}
-        keyExtractor={(g) => String(g.id)}
-        renderItem={({ item }) => (
-          <Pressable
-            style={styles.item}
-            onPress={() => navigation.navigate("GladiadorDetalhe", { gladiadorId: item.id })}
-          >
-            <Text style={styles.itemTexto}>
-              {item.nome} — {item.status} ({item.batalhasVencidas} vitórias)
-            </Text>
-          </Pressable>
-        )}
-      />
+      <View style={ESTILOS.conteudo}>
+        {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
+        <FlatList
+          data={gladiadores}
+          keyExtractor={(g) => String(g.id)}
+          ListEmptyComponent={
+            <Text style={ESTILOS.itemTexto}>Nenhum gladiador recrutado ainda.</Text>
+          }
+          renderItem={({ item }) => (
+            <Pressable
+              style={[ESTILOS.item, styles.linhaItem]}
+              onPress={() => navigation.navigate("GladiadorDetalhe", { gladiadorId: item.id })}
+            >
+              <Text style={ESTILOS.itemTexto}>{item.nome}</Text>
+              <Text style={styles.status}>
+                {item.status} ({item.batalhasVencidas} vitórias)
+              </Text>
+            </Pressable>
+          )}
+        />
+      </View>
 
-      <Pressable style={styles.btn} onPress={() => navigation.navigate("GladiadorNovo")}>
-        <Text style={styles.btnTexto}>
-          Montar personagem (MIN - 250 CRÉDITOS)
-        </Text>
-      </Pressable>
-      <Pressable style={styles.link} onPress={() => navigation.navigate("Principal")}>
-        <Text>Voltar à Arena</Text>
-      </Pressable>
-    </View>
+      <View style={ESTILOS.rodape}>
+        <Pressable style={ESTILOS.botao} onPress={() => navigation.navigate("GladiadorNovo")}>
+          <Text style={ESTILOS.botaoTexto}>MONTAR PERSONAGEM (MÍN. 250 CRÉDITOS)</Text>
+        </Pressable>
+        <Pressable style={ESTILOS.link} onPress={() => navigation.navigate("Principal")}>
+          <Text style={ESTILOS.linkTexto}>Voltar à Arena</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    backgroundColor: "#cdedb3",
-  },
-  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  aviso: { color: "#6B7280", marginBottom: 16, textAlign: "center" },
-  item: {
-    backgroundColor: "#ffffffff",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
-  itemTexto: { color: "#134e4a", fontWeight: "600" },
-  erro: { color: "#b91c1c", textAlign: "center" },
-  btn: {
-    backgroundColor: "#0D9488",
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-  },
-  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
-  link: { marginTop: 12 },
+  cartaoMestre: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  creditos: { color: CORES.destaque, fontWeight: "800" },
+  linhaItem: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  status: { color: CORES.textoSuave },
 });

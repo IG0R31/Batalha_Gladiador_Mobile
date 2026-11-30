@@ -1,7 +1,8 @@
 //Detalhe apenas de VISUALIZAÇÃO de gladiadores de outros mestres.
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { apiGet } from "../service/api";
+import { ESTILOS, CORES } from "../styles/tema";
 
 export default function TelaGladiadorOutros({ route, navigation }) {
   const gladiadorId = route.params?.gladiadorId;
@@ -15,43 +16,36 @@ export default function TelaGladiadorOutros({ route, navigation }) {
   }, [gladiadorId]);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>OUTROS GLADIADORES</Text>
+    <SafeAreaView style={ESTILOS.celula}>
+      <View style={ESTILOS.cabecalho}>
+        <Text style={ESTILOS.titulo}>OUTROS GLADIADORES</Text>
+      </View>
 
-      {erro && <Text style={styles.erro}>{erro}</Text>}
+      <View style={ESTILOS.conteudo}>
+        {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
+        {g && (
+          <View style={ESTILOS.item}>
+            <Text style={ESTILOS.tituloSecao}>{g.nome}</Text>
+            <Text style={styles.detalhe}>Tier {g.tier} — Status: {g.status}</Text>
+            <Text style={styles.detalhe}>Mestre: {g.usuario?.nome}</Text>
+            <Text style={[ESTILOS.tituloSecao, styles.tituloAtributos]}>ATRIBUTOS</Text>
+            <Text style={styles.detalhe}>FORÇA: {g.atributos?.forca?.toFixed(1)}</Text>
+            <Text style={styles.detalhe}>AGILIDADE: {g.atributos?.agilidade?.toFixed(1)}</Text>
+            <Text style={styles.detalhe}>STAMINA: {g.atributos?.stamina?.toFixed(1)}</Text>
+          </View>
+        )}
+      </View>
 
-      <Text style={styles.aviso}>
-        {g ? `${g.nome} — Tier ${g.tier} — ${g.status}` : ""}
-      </Text>
-      {g && (
-        <>
-          <Text>
-            Força: {g.atributos?.forca?.toFixed(1)} · Agilidade{" "}
-            {g.atributos?.agilidade?.toFixed(1)} · Stamina{" "}
-            {g.atributos?.stamina?.toFixed(1)}
-          </Text>
-          <Text style={styles.itemTexto}>Mestre: {g.usuario?.nome}</Text>
-        </>
-      )}
-
-      <Pressable style={styles.link} onPress={() => navigation.goBack()}>
-        <Text>Voltar</Text>
-      </Pressable>
-    </View>
+      <View style={ESTILOS.rodape}>
+        <Pressable style={[ESTILOS.botao, ESTILOS.botaoContorno]} onPress={() => navigation.goBack()}>
+          <Text style={ESTILOS.botaoContornoTexto}>VOLTAR</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    backgroundColor: "#cdedb3",
-  },
-  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  aviso: { color: "#6B7280", marginBottom: 8, textAlign: "center" },
-  itemTexto: { color: "#134e4a", fontWeight: "600" },
-  erro: { color: "#b91c1c", textAlign: "center" },
-  link: { marginTop: 12 },
+  detalhe: { color: CORES.textoSuave, marginTop: 6 },
+  tituloAtributos: { marginTop: 14 },
 });

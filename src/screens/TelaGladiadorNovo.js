@@ -1,7 +1,8 @@
 //Criação de um Gladiador: nome, descrição, Tier e aparência - POST na API.
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { apiPost, pegarSessao } from "../service/api";
+import { ESTILOS } from "../styles/tema";
 
 //Ajustar se os valores do enum Tier no backend mudarem
 const TIERS = ["BRONZE", "PRATA", "OURO"];
@@ -23,91 +24,66 @@ export default function TelaGladiadorNovo({ navigation }) {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>MONTE O SEU GLADIADOR</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Nome"
-        value={nome}
-        onChangeText={setNome}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Descrição (opcional)"
-        value={descricao}
-        onChangeText={setDescricao}
-      />
-
-      {/* Seletor de Tier */}
-      <View style={styles.linha}>
-        {TIERS.map((t) => (
-          <Pressable
-            key={t}
-            style={[styles.tier, tier === t && styles.selecionado]}
-            onPress={() => setTier(t)}
-          >
-            <Text style={tier === t ? styles.selecionadoTexto : styles.tierTexto}>{t}</Text>
-          </Pressable>
-        ))}
+    <SafeAreaView style={ESTILOS.celula}>
+      <View style={ESTILOS.cabecalho}>
+        <Text style={ESTILOS.titulo}>MONTE O SEU GLADIADOR</Text>
+        <Text style={ESTILOS.subtitulo}>250 créditos por personagem</Text>
       </View>
 
-      {/* Grade de aparência (índice → imagem no backend) */}
-      <View style={styles.linha}>
-        {[0, 1, 2, 3].map((i) => (
-          <Pressable
-            key={i}
-            style={[styles.tier, aparencia === i && styles.selecionado]}
-            onPress={() => setAparencia(i)}
-          >
-            <Text>{i}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <ScrollView style={ESTILOS.celulaExpandida} contentContainerStyle={ESTILOS.conteudo}>
+        <Text style={ESTILOS.tituloSecao}>IDENTIDADE</Text>
+        <TextInput style={ESTILOS.entrada} placeholder="Nome" value={nome} onChangeText={setNome} />
+        <TextInput
+          style={[ESTILOS.entrada, styles.descricao]}
+          placeholder="Descrição (opcional)"
+          value={descricao}
+          onChangeText={setDescricao}
+          multiline
+        />
 
-      {erro && <Text style={styles.erro}>{erro}</Text>}
-      <Pressable style={styles.btn} onPress={criar}>
-        <Text style={styles.btnTexto}>Criar</Text>
-      </Pressable>
-      <Pressable style={styles.link} onPress={() => navigation.goBack()}>
-        <Text>Cancelar</Text>
-      </Pressable>
-    </View>
+        <Text style={ESTILOS.tituloSecao}>TIER</Text>
+        <View style={ESTILOS.linha}>
+          {TIERS.map((t) => (
+            <Pressable
+              key={t}
+              style={[ESTILOS.botao, styles.tier, tier === t && ESTILOS.botaoDestaque]}
+              onPress={() => setTier(t)}
+            >
+              <Text style={ESTILOS.botaoTexto}>{t}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Text style={ESTILOS.tituloSecao}>APARÊNCIA</Text>
+        <View style={ESTILOS.linha}>
+          {[0, 1, 2, 3].map((i) => (
+            <Pressable
+              key={i}
+              style={[ESTILOS.botao, styles.tier, styles.gradeAparencia, aparencia === i && ESTILOS.botaoDestaque]}
+              onPress={() => setAparencia(i)}
+            >
+              <Text style={ESTILOS.botaoTexto}>{i}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
+      </ScrollView>
+
+      <View style={ESTILOS.rodape}>
+        <Pressable style={ESTILOS.botao} onPress={criar}>
+          <Text style={ESTILOS.botaoTexto}>CRIAR</Text>
+        </Pressable>
+        <Pressable style={ESTILOS.link} onPress={() => navigation.goBack()}>
+          <Text style={ESTILOS.linkTexto}>Cancelar</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    backgroundColor: "#cdbde3",
-  },
-  titulo: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
-  input: {
-    width: "70%",
-    backgroundColor: "#fff",
-    padding: 10,
-    borderRadius: 8,
-  },
-  linha: { flexDirection: "row", gap: 8 },
-  tier: {
-    backgroundColor: "#fff",
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-  },
-  tierTexto: { color: "#374151" },
-  selecionado: { backgroundColor: "#0D9488" },
-  selecionadoTexto: { color: "#fff", fontWeight: "700" },
-  erro: { color: "#b91c1c", textAlign: "center" },
-  btn: {
-    backgroundColor: "#0D9488",
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-  },
-  btnTexto: { color: "#FFFFFF", fontWeight: "700" },
-  link: { marginTop: 12 },
+  descricao: { minHeight: 80, textAlignVertical: "top" },
+  tier: { flex: 1, paddingVertical: 12 },
+  gradeAparencia: { paddingVertical: 18 },
 });

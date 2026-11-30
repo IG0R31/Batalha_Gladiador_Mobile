@@ -1,7 +1,8 @@
 //Tela de Loggin do applicativo.
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { apiPost, salvarSessao } from "../service/api.js";
+import { Pressable, SafeAreaView, StyleSheet, Text, TextInput, View } from "react-native";
+import { apiPost, salvarSessao } from "../service/api";
+import { ESTILOS, CORES } from "../styles/tema";
 
 //Controlador de Login integrado à API do backend
 export default function TelaLogin({ navigation }) {
@@ -20,63 +21,47 @@ export default function TelaLogin({ navigation }) {
     }
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.titulo}>BATALHA DE GLADIADORES</Text>
-            <Text style={styles.subtitulo}>Acesse a Arena</Text>
+        <SafeAreaView style={ESTILOS.celula}>
+            {/* Topo fixo */}
+            <View style={ESTILOS.cabecalho}>
+                <Text style={ESTILOS.titulo}>BATALHA DE GLADIADORES</Text>
+                <Text style={ESTILOS.subtitulo}>Acesse a Arena</Text>
+            </View>
 
-            <TextInput
-                style={styles.input}
-                placeholder="E-mail"
-                autoCapitalize="none"
-                keyboardType="email-address"
-                value={email}
-                onChangeText={setEmail}
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Senha"
-                secureTextEntry
-                value={senha}
-                onChangeText={setSenha}
-            />
+            {/* Meio: credenciais */}
+            <View style={styles.corpo}>
+                <TextInput
+                    style={ESTILOS.entrada}
+                    placeholder="E-mail"
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    value={email}
+                    onChangeText={setEmail}
+                />
+                <TextInput
+                    style={ESTILOS.entrada}
+                    placeholder="Senha"
+                    secureTextEntry
+                    value={senha}
+                    onChangeText={setSenha}
+                />
+                {erro && <Text style={ESTILOS.erro}>{erro}</Text>}
+            </View>
 
-            {erro && <Text style={styles.erro}>{erro}</Text>}
-
-            <Pressable style={styles.btn} onPress={entrar}>
-                <Text style={styles.btnTexto}>ENTRAR</Text>
-            </Pressable>
-            <Pressable style={styles.btn} onPress={() => navigation.replace("Cadastro")}>
-                <Text style={styles.btnTexto}>Cadastrar novo Mestre</Text>
-            </Pressable>
-        </View>
+            {/* Baixo fixo: ações */}
+            <View style={ESTILOS.rodape}>
+                <Pressable style={[ESTILOS.botao, styles.alvo]} onPress={entrar}>
+                    <Text style={ESTILOS.botaoTexto}>ENTRAR</Text>
+                </Pressable>
+                <Pressable style={[ESTILOS.botao, ESTILOS.botaoContorno]} onPress={() => navigation.replace("Cadastro")}>
+                    <Text style={ESTILOS.botaoContornoTexto}>CADASTRAR NOVO MESTRE</Text>
+                </Pressable>
+            </View>
+        </SafeAreaView>
     );
 }
 
-//Estilo do titulo, btn, subtítulo etc...
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#cdedb3",
-    },
-    titulo: { fontSize: 26, fontWeight: "700" },
-    subtitulo: { fontSize: 14, color: "#4b5563", marginBottom: 24 },
-    input: {
-        width: "70%",
-        backgroundColor: "#fff",
-        padding: 10,
-        borderRadius: 8,
-        marginBottom: 12,
-    },
-    btn: {
-        backgroundColor: "#0D9488",
-        paddingVertical: 12,
-        paddingHorizontal: 32,
-        borderRadius: 12,
-        marginBottom: 12,
-    },
-    btnTexto: { color: "#fff", fontWeight: "700" },
-    erro: { color: "#b91c1c", marginBottom: 12, textAlign: "center" },
+    corpo: { flex: 1, justifyContent: "center", paddingHorizontal: 24, gap: 12 },
+    alvo: { backgroundColor: CORES.primario },
 });
-
