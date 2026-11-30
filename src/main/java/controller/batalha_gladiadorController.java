@@ -10,6 +10,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
 import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -114,134 +115,367 @@ public class batalha_gladiadorController {
     // ---------- Arena (tela principal) ----------
 
     @GetMapping("/principal")
-    public String principal(HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
-        Usuario usuario = usuarioservice.buscarUsuario(idDaSessao(session));
-        model.addAttribute("usuario", usuario);
-        model.addAttribute("destaques", gladiadorservice.ranking().stream().limit(3).toList());
-        return "tela_principal";
-    }
+    public ResponseEntity<?> principal(HttpSession session){
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
 
+        Usuario usuario = usuarioservice.buscarUsuario(idDaSessao(session));
+
+        return ResponseEntity.ok(Map.of(
+                "usuario", Map.of(
+                        "id", usuario.getId(),
+                        "nome", usuario.getNome(),
+                        "creditos", usuario.getCreditos()
+                ),
+                "destaques", gladiadorservice.ranking().stream().limit(3)
+                        .map(g -> Map.of(
+                                "id", g.getId(),
+                                "nome", g.getNome(),
+                                "tier", g.getTier(),
+                                "imagem", g.getImagem(),
+                                "batalhasVencidas", g.getBatalhasVencidas()
+                        )).toList()
+        ));
+    }
     // ---------- Batalha ----------
 
     @GetMapping("/batalha")
-    public String batalha(HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
+    public ResponseEntity<?> batalha(HttpSession session){
+
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
         Long usuarioId = idDaSessao(session);
-        model.addAttribute("meusGladiadores", gladiadorservice.listarVivosDoUsuario(usuarioId));
-        model.addAttribute("adversarios", gladiadorservice.listarAdversariosVivos(usuarioId));
-        return "batalha";
+
+        return ResponseEntity.ok(Map.of(
+                "meusGladiadores", gladiadorservice.listarVivosDoUsuario(usuarioId)
+                        .stream().map(g -> Map.of(
+                                "id", g.getId(),
+                                "nome", g.getNome(),
+                                "tier", g.getTier(),
+                                "imagem", g.getImagem(),
+                                "atributos", g.getAtributos()
+                        )).toList(),
+
+                "adversarios", gladiadorservice.listarAdversariosVivos(usuarioId)
+                        .stream().map(g -> Map.of(
+                                "id", g.getId(),
+                                "nome", g.getNome(),
+                                "tier", g.getTier(),
+                                "imagem", g.getImagem(),
+                                "atributos", g.getAtributos()
+                        )).toList()
+        ));
     }
 
     @PostMapping("/batalha")
-    public String lutar(@RequestParam Long gladiadorA, @RequestParam Long gladiadorB, HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
-        Long usuarioId = idDaSessao(session);
-        model.addAttribute("meusGladiadores", gladiadorservice.listarVivosDoUsuario(usuarioId));
-        model.addAttribute("adversarios", gladiadorservice.listarAdversariosVivos(usuarioId));
-        try {
-            model.addAttribute("vencedor", gladiadorservice.batalhar(usuarioId, gladiadorA, gladiadorB));
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("erro", e.getMessage());
-        }
-        return "batalha";
-    }
+    public ResponseEntity<?> lutar(@RequestParam Long gladiadorA,
+                                   @RequestParam Long gladiadorB,
+                                   HttpSession session){
 
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        Long usuarioId = idDaSessao(session);
+
+        try {
+            Gladiador vencedor = gladiadorservice.batalhar(
+                    usuarioId, gladiadorA, gladiadorB
+            );
+
+            return ResponseEntity.ok(Map.of(
+                    "mensagem", "Batalha realizada com sucesso.",
+                    "vencedor", Map.of(
+                            "id", vencedor.getId(),
+                            "nome", vencedor.getNome(),
+                            "imagem", vencedor.getImagem(),
+                            "tier", vencedor.getTier(),
+                            "batalhasVencidas", vencedor.getBatalhasVencidas()
+                    )
+            ));
+
+        } catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", e.getMessage())
+            );
+        }
+    }
     // ---------- Ranking ----------
 
     @GetMapping("/ranking")
-    public String ranking(HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
-        model.addAttribute("ranking", gladiadorservice.ranking());
-        return "ranking";
+    public ResponseEntity<?> ranking(
+            @RequestParam(defaultValue = "vitorias") String atributo,
+            @RequestParam(defaultValue = "desc") String ordem,
+            HttpSession session){
+
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        try {
+            return ResponseEntity.ok(
+                    gladiadorservice.ranking(atributo, ordem)
+                            .stream().map(g -> Map.of(
+                                    "id", g.getId(),
+                                    "nome", g.getNome(),
+                                    "tier", g.getTier(),
+                                    "status", g.getStatus(),
+                                    "imagem", g.getImagem(),
+                                    "atributos", g.getAtributos(),
+                                    "batalhasVencidas", g.getBatalhasVencidas()
+                            )).toList()
+            );
+
+        } catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", e.getMessage())
+            );
+        }
     }
 
     // ---------- Usuário ----------
 
     @GetMapping("/usuario/{id}")
-    public String resumoUsuario(@PathVariable Long id, HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
-        model.addAttribute("usuario", usuarioservice.buscarUsuario(id));
-        model.addAttribute("gladiadores", gladiadorservice.listarGladiadores(id));
-        model.addAttribute("avatar", AVATAR_USUARIO);
-        return "tela_usuario";
-    }
+    public ResponseEntity<?> resumoUsuario(@PathVariable Long id,
+                                           HttpSession session){
 
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        Usuario usuario = usuarioservice.buscarUsuario(id);
+
+        return ResponseEntity.ok(Map.of(
+                "usuario", Map.of(
+                        "id", usuario.getId(),
+                        "nome", usuario.getNome()
+                ),
+                "proprioPerfil", id.equals(idDaSessao(session)),
+                "gladiadores", gladiadorservice.listarGladiadores(id)
+                        .stream().map(g -> Map.of(
+                                "id", g.getId(),
+                                "nome", g.getNome(),
+                                "tier", g.getTier(),
+                                "status", g.getStatus(),
+                                "imagem", g.getImagem(),
+                                "atributos", g.getAtributos(),
+                                "batalhasVencidas", g.getBatalhasVencidas()
+                        )).toList(),
+                "avatar", AVATAR_USUARIO
+        ));
+    }
     // ---------- Gladiador ----------
 
     @GetMapping("/usuario/{usuarioId}/gladiador/novo")
-    public String novoGladiador(@PathVariable Long usuarioId, HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
-        model.addAttribute("gladiador", new Gladiador());
-        model.addAttribute("usuario", usuarioservice.buscarUsuario(usuarioId));
-        model.addAttribute("usuarioId", usuarioId);
-        model.addAttribute("tiers", Gladiador.Tier.values());
-        model.addAttribute("valores", gladiadorservice.valoresPorTier());
-        model.addAttribute("imagens", imagensPersonagens());
-        model.addAttribute("avatar", AVATAR_USUARIO);
-        return "gladiador/novo";
+    public ResponseEntity<?> novoGladiador(@PathVariable Long usuarioId,
+                                           HttpSession session){
+
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        if (!usuarioId.equals(idDaSessao(session))){
+            return ResponseEntity.status(403).body(
+                    Map.of("mensagem", "Acesso não autorizado.")
+            );
+        }
+
+        Usuario usuario = usuarioservice.buscarUsuario(usuarioId);
+
+        return ResponseEntity.ok(Map.of(
+                "usuarioId", usuarioId,
+                "creditos", usuario.getCreditos(),
+                "tiers", Gladiador.Tier.values(),
+                "valores", gladiadorservice.valoresPorTier(),
+                "imagens", imagensPersonagens(),
+                "avatar", AVATAR_USUARIO
+        ));
     }
 
     @PostMapping("/usuario/{usuarioId}/gladiador/salvar")
-    public String salvarGladiador(@PathVariable Long usuarioId, @ModelAttribute Gladiador gladiador, HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
+    public ResponseEntity<?> salvarGladiador(
+            @PathVariable Long usuarioId,
+            @RequestBody Gladiador gladiador,
+            HttpSession session){
+
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        if (!usuarioId.equals(idDaSessao(session))){
+            return ResponseEntity.status(403).body(
+                    Map.of("mensagem", "Acesso não autorizado.")
+            );
+        }
+
         try {
-            gladiadorservice.criarGladiador(usuarioId, gladiador);
-            return "redirect:/usuario/" + usuarioId;
-        } catch (IllegalArgumentException e) {
-            //reabre o formulário com os mesmos dados do GET + a mensagem de erro
-            model.addAttribute("erro", e.getMessage());
-            model.addAttribute("gladiador", gladiador);
-            model.addAttribute("usuario", usuarioservice.buscarUsuario(usuarioId));
-            model.addAttribute("usuarioId", usuarioId);
-            model.addAttribute("tiers", Gladiador.Tier.values());
-            model.addAttribute("valores", gladiadorservice.valoresPorTier());
-            model.addAttribute("imagens", imagensPersonagens());
-            model.addAttribute("avatar", AVATAR_USUARIO);
-            return "gladiador/novo";
+            Gladiador novo = new Gladiador();
+
+            novo.setNome(gladiador.getNome());
+            novo.setDescricao(gladiador.getDescricao());
+            novo.setTier(gladiador.getTier());
+
+            gladiadorservice.criarGladiador(usuarioId, novo);
+
+            return ResponseEntity.status(201).body(
+                    Map.of("mensagem", "Gladiador criado com sucesso.")
+            );
+
+        } catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", e.getMessage())
+            );
         }
     }
 
     @GetMapping("/gladiador/{id}")
-    public String detalheGladiador(@PathVariable Long id, HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
-        Gladiador gladiador = gladiadorservice.pesquisarGladiador(id);
-        model.addAttribute("gladiador", gladiador);
-        //Gladiador de outro usuário: visualização somente leitura, sem edição/deleção
-        if (!gladiador.getUsuario().getId().equals(idDaSessao(session))) return "gladiador/detalhar_outros";
-        return "gladiador/detalhe";
+    public ResponseEntity<?> detalheGladiador(@PathVariable Long id,
+                                              HttpSession session){
+
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        try {
+            Gladiador gladiador = gladiadorservice.pesquisarGladiador(id);
+
+            return ResponseEntity.ok(Map.of(
+                    "id", gladiador.getId(),
+                    "nome", gladiador.getNome(),
+                    "descricao", gladiador.getDescricao() == null ? "" : gladiador.getDescricao(),
+                    "tier", gladiador.getTier(),
+                    "status", gladiador.getStatus(),
+                    "imagem", gladiador.getImagem(),
+                    "atributos", gladiador.getAtributos(),
+                    "batalhasVencidas", gladiador.getBatalhasVencidas(),
+                    "usuarioId", gladiador.getUsuario().getId(),
+                    "proprietario", gladiador.getUsuario().getId().equals(idDaSessao(session))
+            ));
+
+        } catch (IllegalArgumentException e){
+            return ResponseEntity.status(404).body(
+                    Map.of("mensagem", e.getMessage())
+            );
+        }
     }
 
-    @PostMapping("/gladiador/{id}/descricao")
-    public String atualizarDescricao(@PathVariable Long id, @RequestParam Long usuarioId,
-                                     @RequestParam String descricao, HttpSession session){
-        if (!logado(session) || !ehDoUsuarioLogado(id, session)) return "redirect:/principal";
-        gladiadorservice.atualizarDescricao(idDaSessao(session),id, descricao);
-        return "redirect:/usuario/" + usuarioId;
+    @PatchMapping("/gladiador/{id}/descricao")
+    public ResponseEntity<?> atualizarDescricao(
+            @PathVariable Long id,
+            @RequestParam String descricao,
+            HttpSession session){
+
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        if (!ehDoUsuarioLogado(id, session)){
+            return ResponseEntity.status(403).body(
+                    Map.of("mensagem", "Acesso não autorizado.")
+            );
+        }
+
+        try {
+            gladiadorservice.atualizarDescricao(
+                    idDaSessao(session), id, descricao
+            );
+
+            return ResponseEntity.ok(
+                    Map.of("mensagem", "Descrição atualizada com sucesso.")
+            );
+
+        } catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", e.getMessage())
+            );
+        }
     }
 
-    @PostMapping("/gladiador/{id}/deletar")
-    public String deletarGladiador(@PathVariable Long id, @RequestParam Long usuarioId, HttpSession session){
-        if (!logado(session) || !ehDoUsuarioLogado(id, session)) return "redirect:/principal";
-        gladiadorservice.deletarGladiador(idDaSessao(session),id);
-        return "redirect:/usuario/" + usuarioId;
+    @DeleteMapping("/gladiador/{id}")
+    public ResponseEntity<?> deletarGladiador(
+            @PathVariable Long id,
+            HttpSession session){
+
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        if (!ehDoUsuarioLogado(id, session)){
+            return ResponseEntity.status(403).body(
+                    Map.of("mensagem", "Acesso não autorizado.")
+            );
+        }
+
+        try {
+            gladiadorservice.deletarGladiador(idDaSessao(session), id);
+
+            return ResponseEntity.ok(
+                    Map.of("mensagem", "Gladiador excluído com sucesso.")
+            );
+
+        } catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", e.getMessage())
+            );
+        }
     }
 
     // ---------- Pesquisa ----------
 
     //Rota chamada pelas barras de pesquisa: /pesquisar?q=termo
     @GetMapping("/pesquisar")
-    public String pesquisar(@RequestParam String q, HttpSession session, Model model){
-        if (!logado(session)) return "redirect:/login";
-        model.addAttribute("termo", q);
-        try {
-            model.addAttribute("resultados", gladiadorservice.pesquisarPorNome(q));
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("erro", e.getMessage());
-        }
-        return "pesquisa";
-    }
+    public ResponseEntity<?> pesquisar(@RequestParam String q,
+                                       HttpSession session){
 
+        if (!logado(session)){
+            return ResponseEntity.status(401).body(
+                    Map.of("mensagem", "Usuário não autenticado.")
+            );
+        }
+
+        try {
+            return ResponseEntity.ok(
+                    gladiadorservice.pesquisarPorNome(q)
+                            .stream().map(g -> Map.of(
+                                    "id", g.getId(),
+                                    "nome", g.getNome(),
+                                    "tier", g.getTier(),
+                                    "status", g.getStatus(),
+                                    "imagem", g.getImagem(),
+                                    "atributos", g.getAtributos(),
+                                    "batalhasVencidas", g.getBatalhasVencidas()
+                            )).toList()
+            );
+
+        } catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(
+                    Map.of("mensagem", e.getMessage())
+            );
+        }
+    }
     // ---------- Auxiliares de sessão ----------
 
     private boolean logado(HttpSession session){
