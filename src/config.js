@@ -1,10 +1,12 @@
 //Configuração do código mobile
 import { Platform } from "react-native";
 
-//Deixe TRUE somente se estiver testando no celular físico via Expo Go,
-//e troque pelo IP da sua máquina na rede (comando: ifconfig | grep "inet ")
-const NO_CELULAR_FISICO = false;
-const IP_DA_MAQUINA = "localhost";
+//Deixe TRUE quando testar no celular físico via Expo Go,
+//e FALSE quando testar no emulador Android ou no navegador
+const NO_CELULAR_FISICO = true;
+
+//IP da máquina que roda a API (comando: ipconfig getifaddr en0)
+const IP_DA_MAQUINA = "10.0.0.177";
 
 export const API_URL = NO_CELULAR_FISICO
   ? `http://${IP_DA_MAQUINA}:8080`
