@@ -11,6 +11,9 @@ import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Validator;
+import jakarta.validation.ConstraintViolation;
+import java.util.Set;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -24,10 +27,12 @@ public class batalha_gladiadorController {
 
     private final UsuarioService usuarioservice;
     private final GladiadorService gladiadorservice;
+    private final Validator validator;
 
-    public batalha_gladiadorController(UsuarioService usuarioservice, GladiadorService gladiadorservice){
+    public batalha_gladiadorController(UsuarioService usuarioservice, GladiadorService gladiadorservice,Validator validator){
         this.usuarioservice = usuarioservice;
         this.gladiadorservice = gladiadorservice;
+        this.validator = validator;
     }
 
     private List<String> imagensPersonagens(){
@@ -326,6 +331,9 @@ public class batalha_gladiadorController {
         }
 
         try {
+
+            validarGladiador(gladiador);
+
             Gladiador novo = new Gladiador();
 
             novo.setNome(gladiador.getNome());
@@ -397,6 +405,16 @@ public class batalha_gladiadorController {
         }
 
         try {
+
+            Set<ConstraintViolation<Gladiador>> erros =
+                    validator.validateValue(Gladiador.class, "descricao", descricao);
+
+            if (!erros.isEmpty()){
+                throw new IllegalArgumentException(
+                        erros.iterator().next().getMessage()
+                );
+            }
+
             gladiadorservice.atualizarDescricao(
                     idDaSessao(session), id, descricao
             );
@@ -495,4 +513,23 @@ public class batalha_gladiadorController {
             return false;
         }
     }
+
+    //Método auxiliar para validar as infos dos objetos
+    private void validarGladiador(Gladiador gladiador){
+
+        String[] propriedades = {"nome", "descricao", "tier"};
+
+        for (String propriedade : propriedades){
+
+            Set<ConstraintViolation<Gladiador>> erros =
+                    validator.validateProperty(gladiador, propriedade);
+
+            if (!erros.isEmpty()){
+                throw new IllegalArgumentException(
+                        erros.iterator().next().getMessage()
+                );
+            }
+        }
+    }
+
 }
